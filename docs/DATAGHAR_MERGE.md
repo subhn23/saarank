@@ -52,5 +52,6 @@ then on "the app cannot use the network" is no longer true: it will be "the app
 never connects through the internet". Built last, so everything before it keeps
 the stronger promise.
 
-## Not features, so not included unless asked
-DataGhar also builds for Linux and the web. Saarank is Android only.
+## Platforms
+Saarank builds for Android, macOS, Linux and Windows. The web is left to DataGhar:
+its database and file reading would need rewriting, and data there is not encrypted.

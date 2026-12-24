@@ -1,0 +1,75 @@
+// Runs the real app on a device or desktop, with its native database and
+// isolates: flutter test integration_test -d macos
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:saarank/data/import/importer.dart';
+import 'package:saarank/data/dataset_store.dart';
+import 'package:saarank/main.dart';
+import 'package:saarank/platform/files.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('a dataset can be opened, asked about and searched', (t) async {
+    expect(await filesDirectory(), isNotEmpty);
+
+    final dir = Directory.systemTemp.createTempSync('saarank_test');
+    final csv = File('${dir.path}/sales.csv')
+      ..writeAsStringSync(
+        [
+          'date,region,city,sales',
+          for (var i = 0; i < 300; i++)
+            '2026-${(i % 12 + 1).toString().padLeft(2, '0')}-05,'
+                '${['East', 'West', 'North'][i % 3]},City ${i % 7},${100 + i}',
+        ].join('\n'),
+      );
+    final store = DatasetStore(Directory('${dir.path}/datasets')..createSync());
+    await importTable(csv, await analyzeFile(csv), store.newPath(), 'sales');
+
+    final screen = GlobalKey();
+    Future<void> settle() async {
+      for (var i = 0; i < 20; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> shoot(String name) async {
+      final boundary =
+          screen.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await boundary.toImage();
+      final png = await image.toByteData(format: ui.ImageByteFormat.png);
+      final file = File('${Directory.systemTemp.path}/$name.png')
+        ..writeAsBytesSync(png!.buffer.asUint8List());
+      debugPrint('SHOT ${file.path}');
+    }
+
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: screen,
+        child: SaarankApp(directory: () async => dir),
+      ),
+    );
+    await settle();
+    await t.tap(find.text('sales'));
+    await settle();
+    expect(find.text('Total of sales'), findsWidgets);
+    await shoot('dashboard');
+
+    await t.enterText(find.byType(EditableText).last, 'East ki bikri');
+    await t.testTextInput.receiveAction(TextInputAction.search);
+    await settle();
+    expect(find.text('Add to dashboard'), findsOneWidget);
+
+    await t.tap(find.text('Rows'));
+    await settle();
+    expect(find.textContaining('of 300'), findsOneWidget);
+    await shoot('rows');
+    await t.pumpWidget(const SizedBox());
+    dir.deleteSync(recursive: true);
+  });
+}

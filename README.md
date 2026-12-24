@@ -5,6 +5,9 @@
 An open-source Android app that will turn CSV and Excel files into dashboards on the
 phone, with questions in English, Hindi and mixed Hindi-English. No server, no network.
 
+**Platforms:** Android and macOS are tried out; Linux and Windows are built by CI
+but not yet tried on a real machine. There is no web version.
+
 **Status:** early development. CSV and Excel (.xlsx) import, an automatic starter
 dashboard you can edit, five chart types with filters, and typed questions in English,
 Hindi and mixed Hindi-English. Questions are read by word lists, not a model, so only

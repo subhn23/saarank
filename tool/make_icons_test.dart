@@ -52,6 +52,44 @@ void main() {
           (c, w) => paintSaarankMark(c, w, 420, white),
         );
       }
+
+      void tile(Canvas c, double w) {
+        c.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * .1, w * .1, w * .8, w * .8),
+            Radius.circular(w * .18),
+          ),
+          Paint()..color = SuAccents.cobalt.seed,
+        );
+        paintSaarankMark(c, w, 480, white);
+      }
+
+      const mac = 'macos/Runner/Assets.xcassets/AppIcon.appiconset';
+      for (final size in [16, 32, 64, 128, 256, 512, 1024]) {
+        await png('$mac/app_icon_$size.png', size, tile);
+      }
+      // A Windows .ico may simply wrap PNG images.
+      final sizes = [16, 32, 48, 256];
+      final images = <List<int>>[];
+      for (final size in sizes) {
+        await png('build/icon_$size.png', size, tile);
+        images.add(File('build/icon_$size.png').readAsBytesSync());
+      }
+      List<int> le(int v, int n) => [
+        for (var i = 0; i < n; i++) (v >> (8 * i)) & 255,
+      ];
+      var offset = 6 + 16 * sizes.length;
+      final ico = [...le(0, 2), ...le(1, 2), ...le(sizes.length, 2)];
+      for (var i = 0; i < sizes.length; i++) {
+        final side = sizes[i] == 256 ? 0 : sizes[i];
+        ico.addAll([
+          side, side, 0, 0, ...le(1, 2), ...le(32, 2), //
+          ...le(images[i].length, 4), ...le(offset, 4),
+        ]);
+        offset += images[i].length;
+      }
+      File('windows/runner/resources/app_icon.ico')
+          .writeAsBytesSync([...ico, for (final image in images) ...image]);
     });
   });
 }

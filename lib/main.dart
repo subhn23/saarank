@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -50,7 +51,15 @@ class _SaarankAppState extends State<SaarankApp> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ScrollConfiguration(
+    // A mouse can drag wide tables, as a finger does.
+    behavior: const ScrollBehavior().copyWith(
+      dragDevices: PointerDeviceKind.values.toSet(),
+    ),
+    child: _app(),
+  );
+
+  Widget _app() {
     final file = _settingsFile;
     if (file == null) {
       return const SuApp(title: 'Saarank', home: SizedBox.expand());
