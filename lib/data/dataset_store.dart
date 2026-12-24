@@ -34,6 +34,40 @@ class Dataset {
   /// All sheets of the same file, this one among them.
   List<Dataset> sheets = const [];
 
+  /// Sheets whose rows can be matched to this one's.
+  List<Dataset> get linkable => key == null
+      ? const []
+      : [
+          for (final s in sheets)
+            if (s.table != table && s.key != null) s,
+        ];
+
+  /// How to show the sheet called [name] beside this one, if that is possible.
+  Link? linkTo(String? name) {
+    final other = linkable.where((s) => s.sheet == name).firstOrNull;
+    if (other == null) return null;
+    final mine = columns.indexWhere((c) => c.$1 == key);
+    final theirs = other.columns.indexWhere((c) => c.$1 == other.key);
+    if (mine < 0 || theirs < 0) return null;
+    final stored = [
+      for (var i = 0; i < other.columns.length; i++)
+        if (i != theirs) i,
+    ];
+    return Link(
+      table: other.table,
+      key: mine,
+      otherKey: theirs,
+      stored: stored,
+      columns: [
+        for (final i in stored)
+          ('${other.sheet} · ${other.columns[i].$1}', other.columns[i].$2),
+      ],
+      spaceless:
+          columns[mine].$2 == ColumnType.code ||
+          other.columns[theirs].$2 == ColumnType.code,
+    );
+  }
+
   /// Keeps each sheet's dashboard and views apart.
   String metaKey(String name) => '$name${table.substring(4)}';
 }

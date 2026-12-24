@@ -25,7 +25,7 @@ DataGhar itself is not changed. Built in this order.
 - [x] Summary of what an update did
 
 ## 4. Linked sheets
-- [ ] Show and search another sheet's columns, matched on the key
+- [x] Show and search another sheet's columns, matched on the key
 
 ## 5. Dashboards
 - [ ] Several named dashboards per dataset: new, auto-generate, delete

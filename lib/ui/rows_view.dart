@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
+import '../data/query/query.dart';
 import '../data/query/search.dart';
 import '../state/rows_cubit.dart';
 import 'chart/format.dart';
@@ -47,8 +48,14 @@ class _RowsViewState extends State<RowsView> {
     );
   }
 
+  /// This sheet's columns, then any linked sheet's.
+  List<Field> _columnsFor(RowQuery query) => [
+    ..._cubit.dataset.columns,
+    ...?_cubit.dataset.linkTo(query.linked)?.columns,
+  ];
+
   Future<void> _columns(RowQuery query) async {
-    final names = [for (final (name, _) in _cubit.dataset.columns) name];
+    final names = [for (final (name, _) in _columnsFor(query)) name];
     final picked = await pickMany(
       context,
       title: 'Search in (none ticked: all)',
@@ -66,9 +73,16 @@ class _RowsViewState extends State<RowsView> {
   Future<void> _filter(String column) async {
     final cubit = _cubit;
     final dataset = cubit.dataset;
-    final index = dataset.columns.indexWhere((c) => c.$1 == column);
-    final path = dataset.path, table = dataset.table;
-    if (index < 0) return;
+    final path = dataset.path;
+    var table = dataset.table;
+    var index = dataset.columns.indexWhere((c) => c.$1 == column);
+    if (index < 0) {
+      // A column of the linked sheet is read from that sheet.
+      final link = dataset.linkTo(cubit.state.query.linked);
+      final at = link?.columns.indexWhere((c) => c.$1 == column) ?? -1;
+      if (at < 0) return;
+      (table, index) = (link!.table, link.stored[at]);
+    }
     final picked = await pickMany(
       context,
       title: column,
@@ -91,7 +105,8 @@ class _RowsViewState extends State<RowsView> {
         pageBuilder: (_, _, _) => EditRowScreen(
           dataset: cubit.dataset,
           rowId: page.ids[i],
-          values: page.rows[i],
+          // Linked values belong to the other sheet and are edited there.
+          values: page.rows[i].sublist(0, cubit.dataset.columns.length),
         ),
       ),
     );
@@ -112,7 +127,8 @@ class _RowsViewState extends State<RowsView> {
       final c = SuTheme.of(context);
       final query = state.query;
       final page = state.page;
-      final columns = _cubit.dataset.columns;
+      final columns = _columnsFor(query);
+      final linkable = _cubit.dataset.linkable;
       return ListView(
         children: [
           Padding(
@@ -137,6 +153,19 @@ class _RowsViewState extends State<RowsView> {
                         ),
                 ),
                 const SizedBox(height: SuSpace.s3),
+                if (linkable.isNotEmpty) ...[
+                  SuDropdown<String>(
+                    label: 'Show fields from another sheet',
+                    options: {
+                      '': 'None',
+                      for (final s in linkable) s.sheet: s.sheet,
+                    },
+                    value: query.linked ?? '',
+                    onChanged: (name) =>
+                        _cubit.linkSheet(name.isEmpty ? null : name),
+                  ),
+                  const SizedBox(height: SuSpace.s3),
+                ],
                 SuDropdown<String>(
                   options: {for (final (name, _) in columns) name: name},
                   value: null,

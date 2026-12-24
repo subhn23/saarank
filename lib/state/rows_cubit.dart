@@ -59,8 +59,16 @@ Future<RowPage> _searchInBackground(
   int offset,
 ) {
   final path = dataset.path, columns = dataset.columns, table = dataset.table;
+  final link = dataset.linkTo(query.linked);
   return Isolate.run(
-    () => searchFile(path, columns, query, offset: offset, table: table),
+    () => searchFile(
+      path,
+      columns,
+      query,
+      offset: offset,
+      table: table,
+      link: link,
+    ),
   );
 }
 
@@ -100,6 +108,11 @@ class RowsCubit extends Cubit<RowsState> {
 
   Future<void> apply(RowQuery query) =>
       query == state.query ? Future.value() : _show(query, 0);
+
+  /// Shows another sheet's columns beside these, or none. Choices made about
+  /// the previous linked sheet's columns no longer apply.
+  Future<void> linkSheet(String? name) =>
+      apply(RowQuery(text: state.query.text, linked: name));
 
   Future<void> showPage(int offset) => _show(state.query, offset);
 
