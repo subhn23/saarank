@@ -24,17 +24,24 @@ List<String> measureColumns(List<Field> columns) {
 /// Text columns that make useful groups, with how many values each has. Skips
 /// columns with one value, a different value on nearly every row, or the same
 /// grouping as an earlier column (such as a translated copy).
-List<(String, int)> _categories(Database db, List<Field> columns) {
-  final rows = db.select('SELECT COUNT(*) FROM data').first.columnAt(0) as int;
+List<(String, int)> _categories(
+  Database db,
+  List<Field> columns,
+  String table,
+) {
+  final rows =
+      db.select('SELECT COUNT(*) FROM $table').first.columnAt(0) as int;
   int count(String what) =>
       db
-              .select('SELECT COUNT(*) FROM (SELECT DISTINCT $what FROM data)')
+              .select(
+                'SELECT COUNT(*) FROM (SELECT DISTINCT $what FROM $table)',
+              )
               .first
               .columnAt(0)
           as int;
   final found = <(int, int)>[]; // column index, distinct values
   for (var i = 0; i < columns.length; i++) {
-    if (columns[i].$2 != ColumnType.text) continue;
+    if (!columns[i].$2.isLabel) continue;
     final n = count('c$i');
     if (n < 2 || (n > 20 && n > rows / 2)) continue;
     final copy = found.any((f) => f.$2 == n && count('c${f.$1}, c$i') == n);
@@ -44,13 +51,17 @@ List<(String, int)> _categories(Database db, List<Field> columns) {
 }
 
 /// A first dashboard chosen from the shape of the data.
-List<ChartSpec> starterDashboard(Database db, List<Field> columns) {
+List<ChartSpec> starterDashboard(
+  Database db,
+  List<Field> columns, {
+  String table = 'data',
+}) {
   final measures = measureColumns(columns);
   final main = measures.isEmpty
       ? const Measure(Agg.count)
       : Measure(Agg.sum, measures.first);
   final date = columns.where((c) => c.$2 == ColumnType.date).firstOrNull?.$1;
-  final categories = _categories(db, columns);
+  final categories = _categories(db, columns, table);
   // Few values suit a pie; a moderate number suits ranked bars.
   final ranked = [...categories]..sort((a, b) => a.$2.compareTo(b.$2));
   final small = ranked.where((c) => c.$2 <= 8).toList();
@@ -86,10 +97,14 @@ List<ChartSpec> starterDashboard(Database db, List<Field> columns) {
   ];
 }
 
-List<ChartSpec> starterDashboardFile(String path, List<Field> columns) {
+List<ChartSpec> starterDashboardFile(
+  String path,
+  List<Field> columns, {
+  String table = 'data',
+}) {
   final db = sqlite3.open(path, mode: OpenMode.readOnly);
   try {
-    return starterDashboard(db, columns);
+    return starterDashboard(db, columns, table: table);
   } finally {
     db.close();
   }

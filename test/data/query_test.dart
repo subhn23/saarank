@@ -168,15 +168,11 @@ void main() {
   test(
     'cubit: changes re-run the chart, and a slow old result is dropped',
     () async {
-      Future<ChartData> slowFirst(
-        String path,
-        ChartSpec s,
-        List<Field> c,
-      ) async {
+      Future<ChartData> slowFirst(Dataset d, ChartSpec s) async {
         if (s.kind == ChartKind.bar) {
           await Future<void>.delayed(const Duration(milliseconds: 50));
         }
-        return runChartFile(path, s, c, today);
+        return runChartFile(d.path, s, d.columns, today);
       }
 
       final cubit = ChartCubit(data, run: slowFirst);

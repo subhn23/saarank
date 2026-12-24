@@ -26,8 +26,8 @@ void main() {
           d.columns,
           textValues(d.path, d.columns),
         ),
-        run: (path, spec, columns) async =>
-            runChartFile(path, spec, columns, DateTime(2026, 12, 24)),
+        run: (d, spec) async =>
+            runChartFile(d.path, spec, d.columns, DateTime(2026, 12, 24)),
       );
 
       await cubit.ask('East ki bikri');

@@ -5,6 +5,8 @@ String typeLabel(ColumnType t) => switch (t) {
   ColumnType.decimal => 'Decimal',
   ColumnType.date => 'Date',
   ColumnType.text => 'Text',
+  ColumnType.code => 'Code',
+  ColumnType.boolean => 'Yes / no',
 };
 
 String roleLabel(ColumnRole r) => switch (r) {

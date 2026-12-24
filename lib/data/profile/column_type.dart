@@ -1,4 +1,16 @@
-enum ColumnType { integer, decimal, date, text }
+enum ColumnType {
+  integer,
+  decimal,
+  date,
+  text,
+
+  /// An identifier such as a vehicle number; spacing does not matter.
+  code,
+  boolean;
+
+  /// Holds names or labels rather than numbers or dates.
+  bool get isLabel => this == text || this == code || this == boolean;
+}
 
 enum ColumnRole { measure, dimension, time }
 
@@ -98,6 +110,29 @@ String? parseDate(String value, DateOrder order) {
   return '$date ${two(h)}:${two(min)}:${two(s)}';
 }
 
+const _truths = {
+  'true': 'TRUE',
+  'yes': 'TRUE',
+  'false': 'FALSE',
+  'no': 'FALSE',
+};
+
+final _codeText = RegExp(r'^[A-Z0-9 /_-]{2,30}$');
+final _codeLetter = RegExp('[A-Z]');
+final _codeDigit = RegExp(r'[0-9]');
+final _runs = RegExp(r'\s+');
+
+/// Capitals and digits together, as in a registration or part number.
+bool looksLikeCode(String v) =>
+    _codeText.hasMatch(v) && _codeLetter.hasMatch(v) && _codeDigit.hasMatch(v);
+
+/// The form of a key value that rows are matched by.
+String normaliseKey(Object? value, ColumnType type) {
+  if (value == null) return '';
+  final text = '$value'.trim().toUpperCase();
+  return text.replaceAll(_runs, type == ColumnType.code ? '' : ' ');
+}
+
 /// Converts a raw cell to what is stored for [type]; null if it does not fit.
 Object? convertValue(String raw, ColumnType type, DateOrder order) {
   final v = cleanValue(raw);
@@ -106,7 +141,8 @@ Object? convertValue(String raw, ColumnType type, DateOrder order) {
     ColumnType.integer => parseInteger(v),
     ColumnType.decimal => parseDecimal(v),
     ColumnType.date => parseDate(v, order),
-    ColumnType.text => v,
+    ColumnType.text || ColumnType.code => v,
+    ColumnType.boolean => _truths[v.toLowerCase()],
   };
 }
 
@@ -115,6 +151,10 @@ class ColumnProfiler {
   static const _giveUp = 1000;
 
   var values = 0;
+  var _notBoolean = 0, _notCode = 0;
+
+  /// Null once a value has repeated.
+  Set<String>? _seen = {};
   var _notInteger = 0, _notDecimal = 0, _notDayFirst = 0, _notMonthFirst = 0;
   final samples = <String>[];
 
@@ -122,6 +162,11 @@ class ColumnProfiler {
     final v = cleanValue(raw);
     if (v == null) return;
     values++;
+    if (_truths[v.toLowerCase()] == null) _notBoolean++;
+    if (!looksLikeCode(v)) _notCode++;
+    if (_seen != null && !_seen!.add(normaliseKey(v, ColumnType.text))) {
+      _seen = null;
+    }
     if (samples.length < 3 && !samples.contains(v)) samples.add(v);
     final number = _parseNumber(v);
     if (number is! int) _notInteger++;
@@ -147,15 +192,24 @@ class ColumnProfiler {
     ColumnType.decimal => _notDecimal,
     ColumnType.date =>
       dateOrder == DateOrder.dayFirst ? _notDayFirst : _notMonthFirst,
-    ColumnType.text => 0,
+    ColumnType.text || ColumnType.code => 0,
+    ColumnType.boolean => _notBoolean,
   };
+
+  /// Whether every one of [rows] rows has its own value, as a key must.
+  bool unique(int rows) => _seen != null && values == rows;
 
   ColumnType get type {
     if (values == 0) return ColumnType.text;
-    for (final t in [ColumnType.integer, ColumnType.decimal, ColumnType.date]) {
+    for (final t in [
+      ColumnType.boolean,
+      ColumnType.integer,
+      ColumnType.decimal,
+      ColumnType.date,
+    ]) {
       if (misfits(t) == 0) return t;
     }
-    return ColumnType.text;
+    return _notCode == 0 ? ColumnType.code : ColumnType.text;
   }
 }
 
@@ -167,7 +221,7 @@ final _labelName = RegExp(
 /// Numbers that only label things (IDs, years) are dimensions, not measures.
 ColumnRole roleFor(String name, ColumnType type) {
   if (type == ColumnType.date) return ColumnRole.time;
-  if (type == ColumnType.text || _labelName.hasMatch(name)) {
+  if (type.isLabel || _labelName.hasMatch(name)) {
     return ColumnRole.dimension;
   }
   return ColumnRole.measure;

@@ -7,14 +7,39 @@ import '../core/chart_spec.dart';
 import 'profile/column_type.dart';
 import 'query/search.dart';
 
+/// One sheet of an imported file.
 class Dataset {
-  Dataset(this.path, this.name, this.rows, this.columns);
+  Dataset(
+    this.path,
+    this.name,
+    this.rows,
+    this.columns, {
+    this.table = 'data',
+    this.sheet = '',
+    this.key,
+  });
 
   final String path;
   final String name;
   final int rows;
   final List<(String, ColumnType)> columns;
+
+  /// The table holding this sheet, and the sheet's name in the file.
+  final String table;
+  final String sheet;
+
+  /// The column rows are matched by when the file is updated.
+  final String? key;
+
+  /// All sheets of the same file, this one among them.
+  List<Dataset> sheets = const [];
+
+  /// Keeps each sheet's dashboard and views apart.
+  String metaKey(String name) => '$name${table.substring(4)}';
 }
+
+// Table names go into SQL, so only ones the importer makes are accepted.
+final _tableName = RegExp(r'^data\d*$');
 
 /// One SQLite file per imported dataset.
 class DatasetStore {
@@ -41,10 +66,41 @@ class DatasetStore {
         for (final r in db.select('SELECT key, value FROM meta'))
           r['key'] as String: r['value'] as String,
       };
-      return Dataset(path, meta['name']!, int.parse(meta['rows']!), [
-        for (final c in jsonDecode(meta['columns']!) as List)
-          (c['name'] as String, ColumnType.values.byName(c['type'] as String)),
-      ]);
+      final name = meta['name']!;
+      final described = meta['sheets'] == null
+          // Imported before a file could have several sheets.
+          ? [
+              {
+                'name': '',
+                'table': 'data',
+                'rows': int.parse(meta['rows']!),
+                'columns': jsonDecode(meta['columns']!),
+              },
+            ]
+          : jsonDecode(meta['sheets']!) as List;
+      final sheets = [
+        for (final s in described.cast<Map<String, Object?>>())
+          if (_tableName.hasMatch(s['table'] as String))
+            Dataset(
+              path,
+              name,
+              s['rows'] as int,
+              [
+                for (final c in s['columns'] as List)
+                  (
+                    (c as Map)['name'] as String,
+                    ColumnType.values.byName(c['type'] as String),
+                  ),
+              ],
+              table: s['table'] as String,
+              sheet: s['name'] as String,
+              key: s['key'] as String?,
+            ),
+      ];
+      for (final s in sheets) {
+        s.sheets = sheets;
+      }
+      return sheets.firstOrNull;
     } on SqliteException {
       return null; // Not one of ours, or damaged: leave it alone.
     } finally {
@@ -56,7 +112,9 @@ class DatasetStore {
   Map<String, RowQuery> readViews(Dataset dataset) {
     final db = sqlite3.open(dataset.path, mode: OpenMode.readOnly);
     try {
-      final rows = db.select("SELECT value FROM meta WHERE key = 'views'");
+      final rows = db.select('SELECT value FROM meta WHERE key = ?', [
+        dataset.metaKey('views'),
+      ]);
       if (rows.isEmpty) return {};
       final json = jsonDecode(rows.first['value'] as String);
       return {
@@ -70,7 +128,7 @@ class DatasetStore {
 
   void writeViews(Dataset dataset, Map<String, RowQuery> views) => _writeMeta(
     dataset,
-    'views',
+    dataset.metaKey('views'),
     {for (final e in views.entries) e.key: e.value.toJson()},
   );
 
@@ -92,7 +150,9 @@ class DatasetStore {
   List<ChartSpec>? readDashboard(Dataset dataset) {
     final db = sqlite3.open(dataset.path, mode: OpenMode.readOnly);
     try {
-      final rows = db.select("SELECT value FROM meta WHERE key = 'dashboard'");
+      final rows = db.select('SELECT value FROM meta WHERE key = ?', [
+        dataset.metaKey('dashboard'),
+      ]);
       if (rows.isEmpty) return null;
       final specs = <ChartSpec>[];
       for (final json in jsonDecode(rows.first['value'] as String) as List) {
@@ -108,6 +168,9 @@ class DatasetStore {
     }
   }
 
-  void writeDashboard(Dataset dataset, List<ChartSpec> specs) =>
-      _writeMeta(dataset, 'dashboard', [for (final s in specs) s.toJson()]);
+  void writeDashboard(Dataset dataset, List<ChartSpec> specs) => _writeMeta(
+    dataset,
+    dataset.metaKey('dashboard'),
+    [for (final s in specs) s.toJson()],
+  );
 }

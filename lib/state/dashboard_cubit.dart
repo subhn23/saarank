@@ -31,13 +31,12 @@ class DashboardState extends Equatable {
   List<Object?> get props => [tiles];
 }
 
-typedef StarterBuilder = Future<List<ChartSpec>> Function(
-  String path,
-  List<Field> columns,
-);
+typedef StarterBuilder = Future<List<ChartSpec>> Function(Dataset dataset);
 
-Future<List<ChartSpec>> _buildInBackground(String path, List<Field> columns) =>
-    Isolate.run(() => starterDashboardFile(path, columns));
+Future<List<ChartSpec>> _buildInBackground(Dataset dataset) {
+  final path = dataset.path, columns = dataset.columns, table = dataset.table;
+  return Isolate.run(() => starterDashboardFile(path, columns, table: table));
+}
 
 /// The saved charts of a dataset, made automatically the first time.
 class DashboardCubit extends Cubit<DashboardState> {
@@ -63,7 +62,7 @@ class DashboardCubit extends Cubit<DashboardState> {
   Future<void> _open() async {
     var specs = store.readDashboard(dataset);
     if (specs == null) {
-      specs = await _build(dataset.path, dataset.columns);
+      specs = await _build(dataset);
       if (isClosed) return;
       store.writeDashboard(dataset, specs);
     }
@@ -81,7 +80,7 @@ class DashboardCubit extends Cubit<DashboardState> {
       if (waiting == null) return;
       Tile done;
       try {
-        final data = await _run(dataset.path, waiting.spec, dataset.columns);
+        final data = await _run(dataset, waiting.spec);
         done = Tile(waiting.spec, data: data);
       } on FormatException catch (e) {
         done = Tile(waiting.spec, error: e.message);

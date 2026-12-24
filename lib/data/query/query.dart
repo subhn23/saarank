@@ -90,8 +90,9 @@ ChartData runChart(
   Database db,
   ChartSpec spec,
   List<Field> columns,
-  DateTime today,
-) {
+  DateTime today, {
+  String table = 'data',
+}) {
   final problem = validateSpec(spec, columns);
   if (problem != null) throw FormatException(problem);
   String sql(String name) => 'c${columns.indexWhere((c) => c.$1 == name)}';
@@ -121,7 +122,7 @@ ChartData runChart(
   final d = spec.dimension;
   if (d == null) {
     final row = db.select(
-      'SELECT ${values.join(', ')} FROM data$condition',
+      'SELECT ${values.join(', ')} FROM $table$condition',
       args,
     );
     return ChartData([
@@ -140,7 +141,7 @@ ChartData runChart(
   };
   final grouped =
       'SELECT $group AS g, ${[for (var i = 0; i < values.length; i++) '${values[i]} AS v$i'].join(', ')} '
-      'FROM data$condition GROUP BY g';
+      'FROM $table$condition GROUP BY g';
   final summary = db
       .select('SELECT COUNT(*), TOTAL(v0) FROM ($grouped)', args)
       .first;
@@ -177,30 +178,40 @@ ChartData runChartFile(
   String path,
   ChartSpec spec,
   List<Field> columns,
-  DateTime today,
-) {
+  DateTime today, {
+  String table = 'data',
+}) {
   final db = sqlite3.open(path, mode: OpenMode.readOnly);
   try {
-    return runChart(db, spec, columns, today);
+    return runChart(db, spec, columns, today, table: table);
   } finally {
     db.close();
   }
 }
 
-/// The values of every text column, for matching words in a question.
-Map<String, List<Object>> textValues(String path, List<Field> columns) => {
+/// The values of every label column, for matching words in a question.
+Map<String, List<Object>> textValues(
+  String path,
+  List<Field> columns, {
+  String table = 'data',
+}) => {
   for (var i = 0; i < columns.length; i++)
-    if (columns[i].$2 == ColumnType.text)
-      columns[i].$1: distinctValues(path, i, limit: 1000),
+    if (columns[i].$2.isLabel)
+      columns[i].$1: distinctValues(path, i, limit: 1000, table: table),
 };
 
 /// Values offered when filtering on a column.
-List<Object> distinctValues(String path, int column, {int limit = 100}) {
+List<Object> distinctValues(
+  String path,
+  int column, {
+  int limit = 100,
+  String table = 'data',
+}) {
   final db = sqlite3.open(path, mode: OpenMode.readOnly);
   try {
     return [
       for (final r in db.select(
-        'SELECT DISTINCT c$column FROM data WHERE c$column IS NOT NULL '
+        'SELECT DISTINCT c$column FROM $table WHERE c$column IS NOT NULL '
         'ORDER BY 1 LIMIT ?',
         [limit],
       ))

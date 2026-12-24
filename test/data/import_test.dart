@@ -125,7 +125,7 @@ void main() {
     expect(a.columns.first.name, 'café');
   });
 
-  test('rejects damaged, old Excel and header-only files', () {
+  test('rejects damaged and header-only files', () {
     expect(analyzeFile(write([0xD0, 0xCF, 0x11, 0xE0])), throwsFormatException);
     expect(analyzeFile(write([0x50, 0x4B, 3, 4])), throwsFormatException);
     expect(analyzeFile(write(utf8.encode('a,b\n'))), throwsFormatException);

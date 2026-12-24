@@ -25,22 +25,27 @@ class DatasetView extends StatefulWidget {
 
 class _DatasetViewState extends State<DatasetView> {
   var _view = _View.dashboard;
+  var _sheet = 0;
 
   @override
   Widget build(BuildContext context) {
+    final sheets = widget.dataset.sheets;
+    final dataset = sheets.length > 1 ? sheets[_sheet] : widget.dataset;
+    // A different sheet starts with its own dashboard, search and questions.
     return MultiBlocProvider(
+      key: ValueKey(dataset.table),
       providers: [
         BlocProvider(
           create: (context) => DashboardCubit(
             store: context.read<DatasetsCubit>().store,
-            dataset: widget.dataset,
+            dataset: dataset,
           ),
         ),
-        BlocProvider(create: (_) => AskCubit(widget.dataset)),
+        BlocProvider(create: (_) => AskCubit(dataset)),
         BlocProvider(
           create: (context) => RowsCubit(
             store: context.read<DatasetsCubit>().store,
-            dataset: widget.dataset,
+            dataset: dataset,
           ),
         ),
       ],
@@ -73,6 +78,20 @@ class _DatasetViewState extends State<DatasetView> {
               ],
             ),
           ),
+          if (sheets.length > 1)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                SuSpace.s4,
+                0,
+                SuSpace.s4,
+                SuSpace.s3,
+              ),
+              child: SuDropdown<int>(
+                options: {for (final (i, s) in sheets.indexed) i: s.sheet},
+                value: _sheet,
+                onChanged: (i) => setState(() => _sheet = i),
+              ),
+            ),
           // Both stay built, so the scroll position survives a look at the rows.
           Expanded(
             child: IndexedStack(

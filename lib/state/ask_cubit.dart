@@ -40,8 +40,10 @@ Future<Interpreter> _loadInBackground(Dataset dataset) async {
   final lexicon = Lexicon.parse(
     await rootBundle.loadString('assets/lang/words.json'),
   );
-  final path = dataset.path, columns = dataset.columns;
-  final values = await Isolate.run(() => textValues(path, columns));
+  final path = dataset.path, columns = dataset.columns, table = dataset.table;
+  final values = await Isolate.run(
+    () => textValues(path, columns, table: table),
+  );
   return Interpreter(lexicon, columns, values);
 }
 
@@ -62,10 +64,7 @@ class AskCubit extends Cubit<AskState> {
   /// Questions that work for this dataset, offered when one is not understood.
   List<String> get suggestions {
     final value = measureColumns(dataset.columns).firstOrNull;
-    final group = dataset.columns
-        .where((c) => c.$2 == ColumnType.text)
-        .firstOrNull
-        ?.$1;
+    final group = dataset.columns.where((c) => c.$2.isLabel).firstOrNull?.$1;
     final dated = dataset.columns.any((c) => c.$2 == ColumnType.date);
     if (value == null) {
       return [if (group != null) 'count by $group'];
@@ -111,7 +110,7 @@ class AskCubit extends Cubit<AskState> {
     String? error = validateSpec(spec, dataset.columns);
     if (error == null) {
       try {
-        data = await _run(dataset.path, spec, dataset.columns);
+        data = await _run(dataset, spec);
       } catch (_) {
         error = 'The chart could not be calculated.';
       }

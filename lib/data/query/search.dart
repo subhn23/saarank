@@ -104,6 +104,7 @@ RowPage searchRows(
   RowQuery query, {
   int offset = 0,
   int limit = 50,
+  String table = 'data',
 }) {
   final indexOf = {for (var i = 0; i < columns.length; i++) columns[i].$1: i};
   final where = <String>[];
@@ -133,10 +134,11 @@ RowPage searchRows(
   }
 
   if (where.isEmpty) {
-    final all = db.select('SELECT count(*) FROM data').first.columnAt(0) as int;
+    final all =
+        db.select('SELECT count(*) FROM $table').first.columnAt(0) as int;
     return RowPage([
       for (final r in db.select(
-        'SELECT * FROM data LIMIT $limit OFFSET $offset',
+        'SELECT * FROM $table LIMIT $limit OFFSET $offset',
       ))
         r.values,
     ], all);
@@ -144,14 +146,14 @@ RowPage searchRows(
   // Read the table once: the matching ids give both the count and the page.
   final ids = [
     for (final r in db.select(
-      'SELECT rowid FROM data WHERE ${where.join(' AND ')}',
+      'SELECT rowid FROM $table WHERE ${where.join(' AND ')}',
       args,
     ))
       r.columnAt(0) as int,
   ];
   final page = ids.skip(offset).take(limit).join(', ');
   return RowPage([
-    for (final r in db.select('SELECT * FROM data WHERE rowid IN ($page)'))
+    for (final r in db.select('SELECT * FROM $table WHERE rowid IN ($page)'))
       r.values,
   ], ids.length);
 }
@@ -162,6 +164,7 @@ List<String> filterChoices(
   int column, {
   String find = '',
   int limit = 200,
+  String table = 'data',
 }) {
   final pattern = find.trim().replaceAllMapped(
     RegExp(r'[\\%_]'),
@@ -169,7 +172,7 @@ List<String> filterChoices(
   );
   return [
     for (final r in db.select(
-      "SELECT DISTINCT ifnull(CAST(c$column AS TEXT), '') AS v FROM data "
+      "SELECT DISTINCT ifnull(CAST(c$column AS TEXT), '') AS v FROM $table "
       "WHERE v LIKE ? ESCAPE '\\' ORDER BY c$column LIMIT ?",
       ['%$pattern%', limit],
     ))
@@ -182,19 +185,25 @@ RowPage searchFile(
   List<Field> columns,
   RowQuery query, {
   int offset = 0,
+  String table = 'data',
 }) {
   final db = sqlite3.open(path, mode: OpenMode.readOnly);
   try {
-    return searchRows(db, columns, query, offset: offset);
+    return searchRows(db, columns, query, offset: offset, table: table);
   } finally {
     db.close();
   }
 }
 
-List<String> filterChoicesFile(String path, int column, String find) {
+List<String> filterChoicesFile(
+  String path,
+  int column,
+  String find, {
+  String table = 'data',
+}) {
   final db = sqlite3.open(path, mode: OpenMode.readOnly);
   try {
-    return filterChoices(db, column, find: find);
+    return filterChoices(db, column, find: find, table: table);
   } finally {
     db.close();
   }

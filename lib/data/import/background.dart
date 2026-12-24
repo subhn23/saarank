@@ -60,32 +60,31 @@ Future<void> _run<T>((SendPort, Future<T> Function(Progress)) args) async {
 }
 
 // These are top-level so their closures capture only what can cross isolates.
-Future<BackgroundTask<Analysis>> analyzeInBackground(
+Future<BackgroundTask<List<Analysis>>> analyzeInBackground(
   String path,
-  Progress onProgress, {
-  int sheet = 0,
-}) => _start(_analyzeWork(path, sheet), onProgress, () {});
+  Progress onProgress,
+) => _start(_analyzeWork(path), onProgress, () {});
 
-Future<Analysis> Function(Progress) _analyzeWork(String path, int sheet) =>
-    (p) => analyzeFile(File(path), sheet: sheet, onProgress: p);
+Future<List<Analysis>> Function(Progress) _analyzeWork(String path) =>
+    (p) => analyzeSheets(File(path), onProgress: p);
 
 Future<BackgroundTask<bool>> importInBackground(
   String path,
-  Analysis analysis,
+  List<Analysis> sheets,
   String dbPath,
   String name,
   Progress onProgress,
-) => _start(_importWork(path, analysis, dbPath, name), onProgress, () {
+) => _start(_importWork(path, sheets, dbPath, name), onProgress, () {
   final temp = File('$dbPath.tmp');
   if (temp.existsSync()) temp.deleteSync();
 });
 
 Future<bool> Function(Progress) _importWork(
   String path,
-  Analysis analysis,
+  List<Analysis> sheets,
   String dbPath,
   String name,
 ) => (p) async {
-  await importTable(File(path), analysis, dbPath, name, onProgress: p);
+  await importTables(File(path), sheets, dbPath, name, onProgress: p);
   return true;
 };

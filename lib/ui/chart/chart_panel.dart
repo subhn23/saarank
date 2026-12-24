@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 import '../../core/chart_spec.dart';
-import '../../data/profile/column_type.dart';
 import '../../state/chart_cubit.dart';
 import 'chart_labels.dart';
 import 'chart_view.dart';
@@ -96,7 +95,7 @@ class ChartPanel extends StatelessWidget {
           options: {
             '': 'No filter',
             for (final (name, type) in cubit.columns)
-              if (type == ColumnType.text) name: name,
+              if (type.isLabel) name: name,
           },
           value: cubit.filterColumn ?? '',
           onChanged: (v) => cubit.setFilterColumn(v.isEmpty ? null : v),

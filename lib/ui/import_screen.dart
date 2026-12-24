@@ -45,12 +45,14 @@ class ImportScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TopBar(title: fileName, onBack: () => Navigator.of(context).pop()),
-        if (state.sheets.length > 1 && state.stage != ImportStage.importing)
+        if (state.sheets.length > 1 && state.stage == ImportStage.review)
           Padding(
             padding: const EdgeInsets.all(SuSpace.s4),
             child: SuDropdown<int>(
               label: 'Sheet',
-              options: state.sheets.asMap(),
+              options: {
+                for (final (i, a) in state.sheets.indexed) i: a.sheetName,
+              },
               value: state.sheet,
               onChanged: cubit.selectSheet,
             ),
@@ -72,7 +74,9 @@ class ImportScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(SuSpace.s4),
             child: SuButton(
-              label: 'Import',
+              label: state.sheets.length > 1
+                  ? 'Import ${state.sheets.length} sheets'
+                  : 'Import',
               icon: LucideIcons.check,
               onPressed: cubit.import,
             ),
@@ -94,7 +98,7 @@ class ImportScreen extends StatelessWidget {
           if (state.stage == ImportStage.reading)
             const SuSpinner(size: 40)
           else
-            SuProgressBar(value: state.rows / state.analysis!.rows),
+            SuProgressBar(value: state.rows / state.totalRows),
           const SizedBox(height: SuSpace.s4),
           Text(
             '${state.stage == ImportStage.reading ? 'Reading' : 'Importing'}… ${state.rows} rows',
@@ -112,23 +116,41 @@ class ImportScreen extends StatelessWidget {
   );
 
   Widget _columns(ImportCubit cubit, SuColors c, ImportState state) {
-    final a = state.analysis!;
+    final a = state.sheets[state.sheet];
+    final types = state.types[state.sheet];
     return ListView.builder(
+      key: ValueKey(state.sheet),
       itemCount: a.columns.length + 1,
       itemBuilder: (context, i) {
         if (i == 0) {
           final skipped = a.skippedRows;
           return Padding(
             padding: const EdgeInsets.all(SuSpace.s4),
-            child: Text(
-              '${a.rows} rows, ${a.columns.length} columns. '
-              'Check the column types, then import.'
-              '${skipped > 0 ? ' Skipped $skipped title row(s) above the header.' : ''}',
-              style: SuType.subtle(c),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  '${a.rows} rows, ${a.columns.length} columns. '
+                  'Check the column types, then import.'
+                  '${skipped > 0 ? ' Skipped $skipped title row(s) above the header.' : ''}',
+                  style: SuType.subtle(c),
+                ),
+                const SizedBox(height: SuSpace.s4),
+                SuDropdown<int>(
+                  label: 'Key column, to match rows in a newer file',
+                  options: {
+                    -1: 'None',
+                    for (final (i, column) in a.columns.indexed)
+                      if (column.unique) i: column.name,
+                  },
+                  value: state.keys[state.sheet] ?? -1,
+                  onChanged: (i) => cubit.setKey(i < 0 ? null : i),
+                ),
+              ],
             ),
           );
         }
-        return _column(cubit, c, a.columns[i - 1], i - 1, state.types[i - 1]);
+        return _column(cubit, c, a.columns[i - 1], i - 1, types[i - 1]);
       },
     );
   }

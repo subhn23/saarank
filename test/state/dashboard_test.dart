@@ -37,9 +37,9 @@ void main() {
   DashboardCubit open() => DashboardCubit(
     store: store,
     dataset: data,
-    run: (path, spec, columns) async =>
-        runChartFile(path, spec, columns, DateTime(2026, 12, 24)),
-    build: (path, columns) async => starterDashboardFile(path, columns),
+    run: (d, spec) async =>
+        runChartFile(d.path, spec, d.columns, DateTime(2026, 12, 24)),
+    build: (d) async => starterDashboardFile(d.path, d.columns),
   );
 
   test('starter picks useful charts and skips useless columns', () {

@@ -62,13 +62,13 @@ class _RowsViewState extends State<RowsView> {
     final cubit = _cubit;
     final dataset = cubit.dataset;
     final index = dataset.columns.indexWhere((c) => c.$1 == column);
-    final path = dataset.path;
+    final path = dataset.path, table = dataset.table;
     if (index < 0) return;
     final picked = await pickMany(
       context,
       title: column,
       options: (find) =>
-          Isolate.run(() => filterChoicesFile(path, index, find)),
+          Isolate.run(() => filterChoicesFile(path, index, find, table: table)),
       selected: cubit.state.query.filters[column] ?? const [],
     );
     if (picked != null) await cubit.filter(column, picked);

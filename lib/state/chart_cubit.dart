@@ -31,18 +31,16 @@ class ChartState extends Equatable {
 }
 
 typedef ChartRunner = Future<ChartData> Function(
-  String path,
+  Dataset dataset,
   ChartSpec spec,
-  List<Field> columns,
 );
 
-Future<ChartData> runInBackground(
-  String path,
-  ChartSpec spec,
-  List<Field> columns,
-) {
+Future<ChartData> runInBackground(Dataset dataset, ChartSpec spec) {
   final today = DateTime.now();
-  return Isolate.run(() => runChartFile(path, spec, columns, today));
+  final path = dataset.path, columns = dataset.columns, table = dataset.table;
+  return Isolate.run(
+    () => runChartFile(path, spec, columns, today, table: table),
+  );
 }
 
 /// The chart a new one starts from.
@@ -52,7 +50,7 @@ ChartSpec defaultSpec(List<Field> columns) {
       ? const Measure(Agg.count)
       : Measure(Agg.sum, value);
   for (final (name, type) in columns) {
-    if (type == ColumnType.text) {
+    if (type.isLabel) {
       return ChartSpec(
         kind: ChartKind.bar,
         measures: [measure],
@@ -145,8 +143,11 @@ class ChartCubit extends Cubit<ChartState> {
     ],
   );
 
-  List<Object> _valuesOf(String column) =>
-      distinctValues(dataset.path, columns.indexWhere((c) => c.$1 == column));
+  List<Object> _valuesOf(String column) => distinctValues(
+    dataset.path,
+    columns.indexWhere((c) => c.$1 == column),
+    table: dataset.table,
+  );
 
   /// Chooses the column to filter on; no value is applied yet.
   Future<void> setFilterColumn(String? column) {
@@ -193,7 +194,7 @@ class ChartCubit extends Cubit<ChartState> {
     String? error = validateSpec(spec, columns);
     if (error == null) {
       try {
-        data = await _run(dataset.path, spec, columns);
+        data = await _run(dataset, spec);
       } on FormatException catch (e) {
         error = e.message;
       } catch (e) {

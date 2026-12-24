@@ -4,7 +4,6 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/dataset_store.dart';
-import '../data/query/query.dart';
 import '../data/query/search.dart';
 
 class RowsState extends Equatable {
@@ -49,18 +48,21 @@ class RowsState extends Equatable {
 }
 
 typedef RowSearcher = Future<RowPage> Function(
-  String path,
-  List<Field> columns,
+  Dataset dataset,
   RowQuery query,
   int offset,
 );
 
 Future<RowPage> _searchInBackground(
-  String path,
-  List<Field> columns,
+  Dataset dataset,
   RowQuery query,
   int offset,
-) => Isolate.run(() => searchFile(path, columns, query, offset: offset));
+) {
+  final path = dataset.path, columns = dataset.columns, table = dataset.table;
+  return Isolate.run(
+    () => searchFile(path, columns, query, offset: offset, table: table),
+  );
+}
 
 /// Searching and filtering the rows of one dataset.
 class RowsCubit extends Cubit<RowsState> {
@@ -86,7 +88,7 @@ class RowsCubit extends Cubit<RowsState> {
     final request = ++_latest;
     emit(state.copyWith(query: query, busy: true));
     try {
-      final page = await _search(dataset.path, dataset.columns, query, offset);
+      final page = await _search(dataset, query, offset);
       if (isClosed || request != _latest) return;
       emit(state.copyWith(page: page, offset: offset, busy: false));
     } catch (_) {

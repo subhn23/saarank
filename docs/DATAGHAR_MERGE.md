@@ -11,10 +11,10 @@ DataGhar itself is not changed. Built in this order.
 - [x] Save a search as a named view; open and delete views
 
 ## 2. Import
-- [ ] Import every sheet of a workbook as one dataset (Saarank: one sheet)
-- [ ] Correct column types before importing, including code and yes/no
-- [ ] Key column: suggested for a unique code column, or chosen by hand
-- [ ] `.xls` and `.xlsm` files
+- [x] Import every sheet of a workbook as one dataset 
+- [x] Correct column types before importing, including code and yes/no
+- [x] Key column: suggested for a unique code column, or chosen by hand
+- [x] `.xls` and `.xlsm` files
 
 ## 3. Editing and updating
 - [ ] Edit a row; values are checked against the column type; key is fixed

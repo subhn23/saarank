@@ -11,53 +11,52 @@ enum ImportStage { reading, review, importing, done, failed }
 class ImportState extends Equatable {
   const ImportState({
     this.stage = ImportStage.reading,
-    this.analysis,
-    this.types = const [],
     this.sheets = const [],
+    this.types = const [],
+    this.keys = const [],
     this.sheet = 0,
     this.rows = 0,
     this.error,
   });
 
   final ImportStage stage;
-  final Analysis? analysis;
 
-  /// The chosen type of each column.
-  final List<ColumnType> types;
-  final List<String> sheets;
+  /// Every sheet with data.
+  final List<Analysis> sheets;
+
+  /// The chosen type of each column, and key column, of each sheet.
+  final List<List<ColumnType>> types;
+  final List<int?> keys;
+
+  /// The sheet being reviewed.
   final int sheet;
 
   /// Rows handled so far.
   final int rows;
   final String? error;
 
+  int get totalRows => sheets.fold(0, (n, a) => n + a.rows);
+
   ImportState copyWith({
     ImportStage? stage,
-    Analysis? analysis,
-    List<ColumnType>? types,
-    List<String>? sheets,
+    List<Analysis>? sheets,
+    List<List<ColumnType>>? types,
+    List<int?>? keys,
+    int? sheet,
     int? rows,
     String? error,
   }) => ImportState(
     stage: stage ?? this.stage,
-    analysis: analysis ?? this.analysis,
-    types: types ?? this.types,
     sheets: sheets ?? this.sheets,
-    sheet: sheet,
+    types: types ?? this.types,
+    keys: keys ?? this.keys,
+    sheet: sheet ?? this.sheet,
     rows: rows ?? this.rows,
     error: error ?? this.error,
   );
 
   @override
-  List<Object?> get props => [
-    stage,
-    analysis,
-    types,
-    sheets,
-    sheet,
-    rows,
-    error,
-  ];
+  List<Object?> get props => [stage, sheets, types, keys, sheet, rows, error];
 }
 
 /// Reads a file, lets the user adjust it, then imports it. Closing the cubit
@@ -73,48 +72,49 @@ class ImportCubit extends Cubit<ImportState> {
   final String fileName;
   void Function()? _cancel;
 
-  Future<void> selectSheet(int sheet) async {
-    if (sheet == state.sheet || state.stage == ImportStage.importing) return;
-    if (state.stage == ImportStage.reading) return;
-    emit(ImportState(sheet: sheet, sheets: state.sheets));
-    await _analyze();
-  }
+  void selectSheet(int sheet) => emit(state.copyWith(sheet: sheet));
 
   void setType(int column, ColumnType type) {
-    final types = [...state.types]..[column] = type;
+    final types = [...state.types];
+    types[state.sheet] = [...types[state.sheet]]..[column] = type;
     emit(state.copyWith(types: types));
   }
 
+  void setKey(int? column) =>
+      emit(state.copyWith(keys: [...state.keys]..[state.sheet] = column));
+
   Future<void> _analyze() => _run(() async {
-    final task = await analyzeInBackground(path, _progress, sheet: state.sheet);
-    final analysis = await _await(task);
-    if (analysis == null) return;
+    final task = await analyzeInBackground(path, _progress);
+    final sheets = await _await(task);
+    if (sheets == null) return;
     emit(
       state.copyWith(
         stage: ImportStage.review,
-        analysis: analysis,
-        types: [for (final c in analysis.columns) c.type],
-        sheets: analysis.sheets,
+        sheets: sheets,
+        types: [
+          for (final a in sheets) [for (final c in a.columns) c.type],
+        ],
+        keys: [for (final a in sheets) a.key],
       ),
     );
   });
 
   Future<void> import() async {
-    final analysis = state.analysis;
-    if (analysis == null || state.stage != ImportStage.review) return;
-    for (var i = 0; i < analysis.columns.length; i++) {
-      analysis.columns[i].type = state.types[i];
+    if (state.stage != ImportStage.review) return;
+    final sheets = state.sheets;
+    for (var s = 0; s < sheets.length; s++) {
+      for (var i = 0; i < sheets[s].columns.length; i++) {
+        sheets[s].columns[i].type = state.types[s][i];
+      }
+      sheets[s].key = state.keys[s];
     }
     emit(state.copyWith(stage: ImportStage.importing, rows: 0));
-    final sheet = state.sheets.length > 1
-        ? ' – ${state.sheets[state.sheet]}'
-        : '';
     await _run(() async {
       final task = await importInBackground(
         path,
-        analysis,
+        sheets,
         store.newPath(),
-        '$fileName$sheet',
+        fileName,
         _progress,
       );
       if (await _await(task) == true) {

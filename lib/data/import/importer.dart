@@ -5,6 +5,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../profile/column_type.dart';
 import 'csv_reader.dart';
+import 'xls_reader.dart';
 import 'xlsx_reader.dart';
 
 const maxColumns = 500;
@@ -18,7 +19,11 @@ class ColumnInfo {
     required this.dateOrder,
     this.samples = const [],
     this.misfits = const {},
+    this.unique = false,
   });
+
+  /// Every row has its own value, so this column could identify rows.
+  final bool unique;
 
   final String name;
   ColumnType type;
@@ -54,6 +59,15 @@ class XlsxSource extends TableSource {
       readSheet(file, entry, date1904: date1904, maxColumns: maxColumns);
 }
 
+class XlsSource extends TableSource {
+  const XlsSource(this.sheet);
+  final String sheet;
+
+  @override
+  Stream<List<String>> rows(File file) =>
+      readXlsSheet(file, sheet, maxColumns: maxColumns);
+}
+
 class Analysis {
   Analysis(
     this.source,
@@ -62,7 +76,13 @@ class Analysis {
     this.skippedRows = 0,
     this.sheets = const [],
     this.sheet = 0,
+    this.key,
   });
+
+  /// The column suggested for matching rows when the file is updated.
+  int? key;
+
+  String get sheetName => sheets.isEmpty ? '' : sheets[sheet];
 
   final TableSource source;
   final List<ColumnInfo> columns;
@@ -104,18 +124,8 @@ int _headerRow(List<List<String>> opening) {
   return i < 0 ? 0 : i;
 }
 
-Future<bool> _isZip(File file) async {
-  final head = await file
-      .openRead(0, 8)
-      .fold<List<int>>([], (a, b) => a..addAll(b));
-  if (head.length >= 2 && head[0] == 0xD0 && head[1] == 0xCF) {
-    throw const FormatException(
-      'Old .xls and password-protected files are not supported. '
-      'Save it as .xlsx without a password and try again.',
-    );
-  }
-  return head.length >= 2 && head[0] == 0x50 && head[1] == 0x4B;
-}
+Future<List<int>> _head(File file) =>
+    file.openRead(0, 8).fold<List<int>>([], (a, b) => a..addAll(b));
 
 /// First pass: find the format, column names and types. [sheet] picks a sheet
 /// of a workbook.
@@ -126,7 +136,11 @@ Future<Analysis> analyzeFile(
 }) async {
   final TableSource source;
   var sheets = <String>[];
-  if (await _isZip(file)) {
+  final head = await _head(file);
+  if (head.length >= 2 && head[0] == 0xD0 && head[1] == 0xCF) {
+    sheets = await xlsSheets(file);
+    source = XlsSource(sheets[sheet]);
+  } else if (head.length >= 2 && head[0] == 0x50 && head[1] == 0x4B) {
     final book = await readWorkbook(file);
     sheets = [for (final s in book.sheets) s.name];
     source = XlsxSource(book.sheets[sheet].entry, date1904: book.date1904);
@@ -188,10 +202,10 @@ Future<Analysis> analyzeFile(
   }
   if (!started) start();
   if (rows == 0) {
-    throw const FormatException('The file needs a header row and some data.');
+    throw const _NoData('The file needs a header row and some data.');
   }
   final unique = _columnNames(names);
-  return Analysis(
+  final analysis = Analysis(
     source,
     [
       for (var i = 0; i < unique.length; i++)
@@ -200,6 +214,7 @@ Future<Analysis> analyzeFile(
           type: profilers[i].type,
           dateOrder: profilers[i].dateOrder,
           samples: profilers[i].samples,
+          unique: profilers[i].unique(rows),
           misfits: {
             for (final t in ColumnType.values) t: profilers[i].misfits(t),
           },
@@ -210,15 +225,78 @@ Future<Analysis> analyzeFile(
     sheets: sheets,
     sheet: sheet,
   );
+  // Only a code is suggested: a serial number is unique too, but shifts when
+  // rows are added, so the user has to choose that deliberately.
+  final code = analysis.columns.indexWhere(
+    (c) => c.type == ColumnType.code && c.unique,
+  );
+  if (code >= 0) analysis.key = code;
+  return analysis;
 }
 
-/// Second pass: write the rows to a new SQLite file at [dbPath].
-///
-/// Columns are stored as c0, c1, ... so that names from the file never become
-/// part of an SQL statement. The file appears only if the import succeeds.
+class _NoData extends FormatException {
+  const _NoData(super.message);
+}
+
+/// Every sheet that has data; a CSV file is one sheet.
+Future<List<Analysis>> analyzeSheets(File file, {Progress? onProgress}) async {
+  final found = <Analysis>[];
+  var done = 0, count = 1;
+  _NoData? empty;
+  for (var sheet = 0; sheet < count; sheet++) {
+    try {
+      final a = await analyzeFile(
+        file,
+        sheet: sheet,
+        onProgress: (rows) => onProgress?.call(done + rows),
+      );
+      found.add(a);
+      done += a.rows;
+      count = a.sheets.length;
+    } on _NoData catch (e) {
+      empty = e;
+      // An empty first sheet hides how many there are.
+      if (count == 1) count = await _sheetCount(file);
+    }
+  }
+  if (found.isEmpty) throw empty!;
+  return found;
+}
+
+Future<int> _sheetCount(File file) async {
+  final head = await _head(file);
+  if (head.length < 2) return 1;
+  if (head[0] == 0xD0) return (await xlsSheets(file)).length;
+  if (head[0] == 0x50) return (await readWorkbook(file)).sheets.length;
+  return 1;
+}
+
+/// Second pass: write one sheet to a new SQLite file at [dbPath].
 Future<void> importTable(
   File file,
   Analysis analysis,
+  String dbPath,
+  String datasetName, {
+  Progress? onProgress,
+}) =>
+    importTables(file, [analysis], dbPath, datasetName, onProgress: onProgress);
+
+const _sqlTypes = {
+  ColumnType.integer: 'INTEGER',
+  ColumnType.decimal: 'REAL',
+  ColumnType.date: 'TEXT',
+  ColumnType.text: 'TEXT',
+  ColumnType.code: 'TEXT',
+  ColumnType.boolean: 'TEXT',
+};
+
+/// Writes each sheet to its own table of a new SQLite file at [dbPath].
+///
+/// Columns are stored as c0, c1, ... so that names from the file never become
+/// part of an SQL statement. The file appears only if the import succeeds.
+Future<void> importTables(
+  File file,
+  List<Analysis> sheets,
   String dbPath,
   String datasetName, {
   Progress? onProgress,
@@ -230,44 +308,51 @@ Future<void> importTable(
   try {
     db.execute('PRAGMA journal_mode = OFF');
     db.execute('PRAGMA synchronous = OFF');
-    final columns = analysis.columns;
-    const sqlTypes = {
-      ColumnType.integer: 'INTEGER',
-      ColumnType.decimal: 'REAL',
-      ColumnType.date: 'TEXT',
-      ColumnType.text: 'TEXT',
-    };
-    db.execute(
-      'CREATE TABLE data (${[for (var i = 0; i < columns.length; i++) 'c$i ${sqlTypes[columns[i].type]}'].join(', ')})',
-    );
     db.execute('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)');
     db.execute('BEGIN');
-    final insert = db.prepare(
-      'INSERT INTO data VALUES (${List.filled(columns.length, '?').join(', ')})',
-    );
-    var skip = analysis.skippedRows + 1; // title rows and the header
-    var rows = 0;
-    await for (final row in analysis.source.rows(file)) {
-      if (skip > 0) {
-        skip--;
-        continue;
+    var total = 0;
+    final described = <Map<String, Object?>>[];
+    for (var s = 0; s < sheets.length; s++) {
+      final analysis = sheets[s];
+      final table = s == 0 ? 'data' : 'data${s + 1}';
+      final columns = analysis.columns;
+      db.execute(
+        'CREATE TABLE $table (${[for (var i = 0; i < columns.length; i++) 'c$i ${_sqlTypes[columns[i].type]}'].join(', ')})',
+      );
+      final insert = db.prepare(
+        'INSERT INTO $table VALUES (${List.filled(columns.length, '?').join(', ')})',
+      );
+      var skip = analysis.skippedRows + 1; // title rows and the header
+      var rows = 0;
+      await for (final row in analysis.source.rows(file)) {
+        if (skip > 0) {
+          skip--;
+          continue;
+        }
+        insert.execute([
+          for (var i = 0; i < columns.length; i++)
+            i < row.length
+                ? convertValue(row[i], columns[i].type, columns[i].dateOrder)
+                : null,
+        ]);
+        if (++rows % 5000 == 0) onProgress?.call(total + rows);
       }
-      insert.execute([
-        for (var i = 0; i < columns.length; i++)
-          i < row.length
-              ? convertValue(row[i], columns[i].type, columns[i].dateOrder)
-              : null,
-      ]);
-      if (++rows % 5000 == 0) onProgress?.call(rows);
+      insert.close();
+      total += rows;
+      final key = analysis.key;
+      described.add({
+        'name': analysis.sheetName,
+        'table': table,
+        'rows': rows,
+        'columns': [
+          for (final c in columns) {'name': c.name, 'type': c.type.name},
+        ],
+        'key': ?(key != null && _identifies(db, table, key, columns[key].type)
+            ? columns[key].name
+            : null),
+      });
     }
-    insert.close();
-    final meta = {
-      'name': datasetName,
-      'rows': '$rows',
-      'columns': jsonEncode([
-        for (final c in columns) {'name': c.name, 'type': c.type.name},
-      ]),
-    };
+    final meta = {'name': datasetName, 'sheets': jsonEncode(described)};
     for (final e in meta.entries) {
       db.execute('INSERT INTO meta VALUES (?, ?)', [e.key, e.value]);
     }
@@ -278,4 +363,14 @@ Future<void> importTable(
     if (!done && temp.existsSync()) temp.deleteSync();
   }
   temp.renameSync(dbPath);
+}
+
+/// Whether column [i] has a different, non-blank value on every row.
+bool _identifies(Database db, String table, int i, ColumnType type) {
+  final seen = <String>{};
+  for (final r in db.select('SELECT c$i FROM $table')) {
+    final key = normaliseKey(r.columnAt(0), type);
+    if (key.isEmpty || !seen.add(key)) return false;
+  }
+  return true;
 }

@@ -75,8 +75,8 @@ void main() {
     final cubit = RowsCubit(
       store: store,
       dataset: store.list().single,
-      search: (path, columns, query, offset) async =>
-          searchFile(path, columns, query, offset: offset),
+      search: (d, query, offset) async =>
+          searchFile(d.path, d.columns, query, offset: offset),
     );
     await cubit.ready;
     await cubit.filter('city', ['Puri']);

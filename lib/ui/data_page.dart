@@ -152,7 +152,10 @@ class _DataPageState extends State<DataPage> {
                 SuListTile(
                   leading: SuAvatar(name: d.name),
                   title: d.name,
-                  subtitle: '${d.rows} rows, ${d.columns.length} columns',
+                  subtitle: d.sheets.length > 1
+                      ? '${d.sheets.length} sheets, '
+                            '${d.sheets.fold(0, (n, s) => n + s.rows)} rows'
+                      : '${d.rows} rows, ${d.columns.length} columns',
                   selected: d.path == openPath,
                   onTap: () => cubit.openDataset(d.path),
                 ),
