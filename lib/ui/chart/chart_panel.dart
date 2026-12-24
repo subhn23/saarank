@@ -5,6 +5,7 @@ import 'package:sutra_ui/sutra_ui.dart';
 import '../../core/chart_spec.dart';
 import '../../data/profile/column_type.dart';
 import '../../state/chart_cubit.dart';
+import 'chart_labels.dart';
 import 'chart_view.dart';
 
 const _kinds = {
@@ -13,13 +14,6 @@ const _kinds = {
   ChartKind.pie: 'Pie',
   ChartKind.table: 'Table',
   ChartKind.scorecard: 'Scorecard',
-};
-const _aggs = {
-  Agg.sum: 'Total',
-  Agg.avg: 'Average',
-  Agg.count: 'Count',
-  Agg.min: 'Lowest',
-  Agg.max: 'Highest',
 };
 const _grains = {
   TimeGrain.day: 'Day',
@@ -49,9 +43,7 @@ class ChartPanel extends StatelessWidget {
       final names = [for (final c in cubit.columns) c.$1];
       final period = spec.filters.whereType<PeriodFilter>().firstOrNull?.period;
       final equals = spec.filters.whereType<EqualsFilter>().firstOrNull?.value;
-      final heading = measure.column == null
-          ? 'Count of rows'
-          : '${_aggs[measure.agg]} of ${measure.column}';
+      final heading = measureLabel(measure);
 
       final choices = [
         SuDropdown<ChartKind>(
@@ -73,7 +65,7 @@ class ChartPanel extends StatelessWidget {
         if (measure.column != null)
           SuDropdown<Agg>(
             label: 'Summary',
-            options: _aggs,
+            options: aggLabels,
             value: measure.agg,
             onChanged: cubit.setAgg,
           ),

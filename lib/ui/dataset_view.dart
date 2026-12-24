@@ -3,13 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 import '../data/dataset_store.dart';
-import '../state/chart_cubit.dart';
-import 'chart/chart_panel.dart';
+import '../state/dashboard_cubit.dart';
+import '../state/datasets_cubit.dart';
+import 'dashboard_view.dart';
 import 'labels.dart';
 
-enum _View { chart, rows }
+enum _View { dashboard, rows }
 
-/// A chart of a dataset, or its first rows.
+/// The dashboard of a dataset, or its first rows.
 class DatasetView extends StatefulWidget {
   const DatasetView({super.key, required this.dataset, required this.onDelete});
 
@@ -22,12 +23,15 @@ class DatasetView extends StatefulWidget {
 
 class _DatasetViewState extends State<DatasetView> {
   late final _rows = widget.dataset.preview();
-  var _view = _View.chart;
+  var _view = _View.dashboard;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ChartCubit(widget.dataset),
+      create: (context) => DashboardCubit(
+        store: context.read<DatasetsCubit>().store,
+        dataset: widget.dataset,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -36,12 +40,15 @@ class _DatasetViewState extends State<DatasetView> {
               SuSpace.s4,
               SuSpace.s3,
               SuSpace.s2,
-              0,
+              SuSpace.s3,
             ),
             child: Row(
               children: [
                 SuSegmented<_View>(
-                  options: const {_View.chart: 'Chart', _View.rows: 'Rows'},
+                  options: const {
+                    _View.dashboard: 'Dashboard',
+                    _View.rows: 'Rows',
+                  },
                   value: _view,
                   onChanged: (v) => setState(() => _view = v),
                 ),
@@ -54,12 +61,12 @@ class _DatasetViewState extends State<DatasetView> {
               ],
             ),
           ),
-          // Both stay built, so the chart choices survive a look at the rows.
+          // Both stay built, so the scroll position survives a look at the rows.
           Expanded(
             child: IndexedStack(
               index: _view.index,
               sizing: StackFit.expand,
-              children: [const ChartPanel(), _table(context)],
+              children: [const DashboardView(), _table(context)],
             ),
           ),
         ],

@@ -13,6 +13,10 @@ import 'format.dart';
 const _light = [0xFF257DE0, 0xFFF47230, 0xFF00B894, 0xFFF2A600, 0xFFEE7FAC];
 const _dark = [0xFF338CED, 0xFFE76624, 0xFF00A888, 0xFFD28E05, 0xFFE24D8B];
 
+/// The single number of a scorecard.
+String scorecardText(ChartData data) =>
+    formatNumber(data.rows.firstOrNull?.values.firstOrNull);
+
 /// Draws the result of a chart. Flat and square-cornered, like the rest of the
 /// app.
 class ChartView extends StatelessWidget {
@@ -21,6 +25,7 @@ class ChartView extends StatelessWidget {
     required this.spec,
     required this.data,
     required this.headers,
+    this.maxBars,
   });
 
   final ChartSpec spec;
@@ -28,6 +33,9 @@ class ChartView extends StatelessWidget {
 
   /// Table headings: the group column, then each value.
   final List<String> headers;
+
+  /// Fewer bars than the query returned, to keep a dashboard tile short.
+  final int? maxBars;
 
   @override
   Widget build(BuildContext context) {
@@ -42,17 +50,20 @@ class ChartView extends StatelessWidget {
         message: 'Try another filter or time period.',
       );
     }
-    final note = data.groups > data.rows.length
+    final shown = spec.kind == ChartKind.bar && maxBars != null
+        ? math.min(maxBars!, data.rows.length)
+        : data.rows.length;
+    final note = data.groups > shown
         ? spec.kind == ChartKind.line
               ? 'Showing the last ${data.rows.length} of ${data.groups} points.'
-              : 'Showing the top ${data.rows.length} of ${data.groups} groups.'
+              : 'Showing the top $shown of ${data.groups} groups.'
         : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         switch (spec.kind) {
           ChartKind.scorecard => _scorecard(c),
-          ChartKind.bar => _Bars(data: data),
+          ChartKind.bar => _Bars(rows: data.rows.take(shown).toList()),
           ChartKind.line => _Line(data: data),
           ChartKind.pie => _Pie(data: data),
           ChartKind.table => _table(),
@@ -91,20 +102,20 @@ class ChartView extends StatelessWidget {
 
 /// Horizontal bars: long and Hindi labels stay readable on a phone.
 class _Bars extends StatelessWidget {
-  const _Bars({required this.data});
-  final ChartData data;
+  const _Bars({required this.rows});
+  final List<ChartRow> rows;
 
   @override
   Widget build(BuildContext context) {
     final c = SuTheme.of(context);
-    final values = [for (final r in data.rows) r.values.first ?? 0];
+    final values = [for (final r in rows) r.values.first ?? 0];
     final low = math.min<num>(0, values.reduce(math.min));
     final high = math.max<num>(0, values.reduce(math.max));
     final span = high == low ? 1 : high - low;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (i, row) in data.rows.indexed)
+        for (final (i, row) in rows.indexed)
           Semantics(
             label: '${row.label}: ${formatNumber(row.values.first)}',
             excludeSemantics: true,

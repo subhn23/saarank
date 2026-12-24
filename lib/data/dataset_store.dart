@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:sqlite3/sqlite3.dart';
 
+import '../core/chart_spec.dart';
 import 'profile/column_type.dart';
 
 class Dataset {
@@ -63,4 +64,35 @@ class DatasetStore {
   }
 
   void delete(Dataset dataset) => File(dataset.path).deleteSync();
+
+  /// Null if none has been saved. Charts that cannot be read are dropped.
+  List<ChartSpec>? readDashboard(Dataset dataset) {
+    final db = sqlite3.open(dataset.path, mode: OpenMode.readOnly);
+    try {
+      final rows = db.select("SELECT value FROM meta WHERE key = 'dashboard'");
+      if (rows.isEmpty) return null;
+      final specs = <ChartSpec>[];
+      for (final json in jsonDecode(rows.first['value'] as String) as List) {
+        try {
+          specs.add(ChartSpec.fromJson(json as Map<String, Object?>));
+        } catch (_) {
+          // Written by a newer version, or damaged.
+        }
+      }
+      return specs;
+    } finally {
+      db.close();
+    }
+  }
+
+  void writeDashboard(Dataset dataset, List<ChartSpec> specs) {
+    final db = sqlite3.open(dataset.path);
+    try {
+      db.execute("INSERT OR REPLACE INTO meta VALUES ('dashboard', ?)", [
+        jsonEncode([for (final s in specs) s.toJson()]),
+      ]);
+    } finally {
+      db.close();
+    }
+  }
 }

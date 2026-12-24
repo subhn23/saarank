@@ -7,6 +7,7 @@ import '../core/chart_spec.dart';
 import '../data/dataset_store.dart';
 import '../data/profile/column_type.dart';
 import '../data/query/query.dart';
+import '../data/query/starter.dart';
 
 class ChartState extends Equatable {
   const ChartState({
@@ -35,7 +36,7 @@ typedef ChartRunner = Future<ChartData> Function(
   List<Field> columns,
 );
 
-Future<ChartData> _runInBackground(
+Future<ChartData> runInBackground(
   String path,
   ChartSpec spec,
   List<Field> columns,
@@ -44,19 +45,9 @@ Future<ChartData> _runInBackground(
   return Isolate.run(() => runChartFile(path, spec, columns, today));
 }
 
-final _money = RegExp(
-  'amount|amt|sales|revenue|total|value',
-  caseSensitive: false,
-);
-
-/// A sensible first chart: the most money-like number by the first category.
+/// The chart a new one starts from.
 ChartSpec defaultSpec(List<Field> columns) {
-  final numbers = [
-    for (final (name, type) in columns)
-      if (roleFor(name, type) == ColumnRole.measure) name,
-  ];
-  final value =
-      numbers.where(_money.hasMatch).firstOrNull ?? numbers.firstOrNull;
+  final value = measureColumns(columns).firstOrNull;
   final measure = value == null
       ? const Measure(Agg.count)
       : Measure(Agg.sum, value);
@@ -82,9 +73,11 @@ ChartSpec defaultSpec(List<Field> columns) {
 }
 
 class ChartCubit extends Cubit<ChartState> {
-  ChartCubit(this.dataset, {this._run = _runInBackground})
-    : super(ChartState(spec: defaultSpec(dataset.columns))) {
-    _load(state.spec, const []);
+  ChartCubit(this.dataset, {ChartSpec? initial, this._run = runInBackground})
+    : super(ChartState(spec: initial ?? defaultSpec(dataset.columns))) {
+    final filter = state.spec.filters.whereType<EqualsFilter>().firstOrNull;
+    _filterColumn = filter?.column;
+    _load(state.spec, filter == null ? const [] : _valuesOf(filter.column));
   }
 
   final Dataset dataset;
@@ -152,14 +145,12 @@ class ChartCubit extends Cubit<ChartState> {
     ],
   );
 
+  List<Object> _valuesOf(String column) =>
+      distinctValues(dataset.path, columns.indexWhere((c) => c.$1 == column));
+
   /// Chooses the column to filter on; no value is applied yet.
   Future<void> setFilterColumn(String? column) {
-    final values = column == null
-        ? const <Object>[]
-        : distinctValues(
-            dataset.path,
-            columns.indexWhere((c) => c.$1 == column),
-          );
+    final values = column == null ? const <Object>[] : _valuesOf(column);
     _filterColumn = column;
     return _change(
       filters: [...state.spec.filters.whereType<PeriodFilter>()],
