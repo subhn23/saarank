@@ -7,6 +7,10 @@ import 'package:saarank/data/import/background.dart';
 import 'package:saarank/data/import/csv_reader.dart';
 import 'package:saarank/data/import/importer.dart';
 import 'package:saarank/data/profile/column_type.dart';
+import 'package:saarank/data/query/search.dart';
+
+List<List<Object?>> rowsOf(Dataset d) =>
+    searchFile(d.path, d.columns, const RowQuery()).rows;
 
 void main() {
   late Directory dir;
@@ -101,7 +105,7 @@ void main() {
     await importTable(file, analysis, store.newPath(), 'sales.csv');
     final data = store.list().single;
     expect(data.rows, 3);
-    expect(data.preview(), [
+    expect(rowsOf(data), [
       ['2026-04-01', 'पूर्व', 123456, 2.5, '007001'],
       ['2026-04-02', 'West, outer', null, 3.0, '751001'],
       ['2026-04-03', 'North', null, null, null],

@@ -6,12 +6,13 @@ import '../data/dataset_store.dart';
 import '../state/ask_cubit.dart';
 import '../state/dashboard_cubit.dart';
 import '../state/datasets_cubit.dart';
+import '../state/rows_cubit.dart';
 import 'dashboard_view.dart';
-import 'labels.dart';
+import 'rows_view.dart';
 
 enum _View { dashboard, rows }
 
-/// The dashboard of a dataset, or its first rows.
+/// The dashboard of a dataset, or its rows.
 class DatasetView extends StatefulWidget {
   const DatasetView({super.key, required this.dataset, required this.onDelete});
 
@@ -23,7 +24,6 @@ class DatasetView extends StatefulWidget {
 }
 
 class _DatasetViewState extends State<DatasetView> {
-  late final _rows = widget.dataset.preview();
   var _view = _View.dashboard;
 
   @override
@@ -37,6 +37,12 @@ class _DatasetViewState extends State<DatasetView> {
           ),
         ),
         BlocProvider(create: (_) => AskCubit(widget.dataset)),
+        BlocProvider(
+          create: (context) => RowsCubit(
+            store: context.read<DatasetsCubit>().store,
+            dataset: widget.dataset,
+          ),
+        ),
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,42 +78,11 @@ class _DatasetViewState extends State<DatasetView> {
             child: IndexedStack(
               index: _view.index,
               sizing: StackFit.expand,
-              children: [const DashboardView(), _table(context)],
+              children: const [DashboardView(), RowsView()],
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _table(BuildContext context) {
-    final c = SuTheme.of(context);
-    final d = widget.dataset;
-    return ListView(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(SuSpace.s4),
-          child: Text(
-            'First ${_rows.length} of ${d.rows} rows',
-            style: SuType.subtle(c),
-          ),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: d.columns.length * 148,
-            child: SuDataTable(
-              columns: [
-                for (final (name, type) in d.columns)
-                  '$name\n${typeLabel(type)}',
-              ],
-              rows: [
-                for (final row in _rows) [for (final v in row) '${v ?? ''}'],
-              ],
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

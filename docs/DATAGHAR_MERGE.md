@@ -4,11 +4,11 @@ The list was taken from DataGhar's code (github.com/subhn23/dataghar, v0.0.1).
 DataGhar itself is not changed. Built in this order.
 
 ## 1. Search and views
-- [ ] Search all columns, or only chosen ones
-- [ ] Filter by ticking values, on several columns at once
-- [ ] Codes match whatever their spacing (`XX01AB0001` finds `XX01AB 0001`)
-- [ ] 50 rows a page, with the number of matches
-- [ ] Save a search as a named view; open and delete views
+- [x] Search all columns, or only chosen ones
+- [x] Filter by ticking values, on several columns at once
+- [x] Codes match whatever their spacing (`XX01AB0001` finds `XX01AB 0001`)
+- [x] 50 rows a page, with the number of matches
+- [x] Save a search as a named view; open and delete views
 
 ## 2. Import
 - [ ] Import every sheet of a workbook as one dataset (Saarank: one sheet)

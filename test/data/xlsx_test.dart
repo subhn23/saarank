@@ -5,9 +5,13 @@ import 'package:saarank/data/dataset_store.dart';
 import 'package:saarank/data/import/importer.dart';
 import 'package:saarank/data/import/xlsx_reader.dart';
 import 'package:saarank/data/profile/column_type.dart';
+import 'package:saarank/data/query/search.dart';
 
 // Made with: python3 tool/make_xlsx.py fixture test/fixtures/book.xlsx
 final book = File('test/fixtures/book.xlsx');
+
+List<List<Object?>> rowsOf(Dataset d) =>
+    searchFile(d.path, d.columns, const RowQuery()).rows;
 
 void main() {
   test('cell references give column numbers', () {
@@ -34,7 +38,7 @@ void main() {
       addTearDown(() => dir.deleteSync(recursive: true));
       final store = DatasetStore(dir);
       await importTable(book, a, store.newPath(), 'book.xlsx');
-      expect(store.list().single.preview(), [
+      expect(rowsOf(store.list().single), [
         ['2026-04-01', 'पूर्व', 123456.0, '007001', 'TRUE', '09:00:00', null],
         [
           '2026-04-02 12:00:00',
