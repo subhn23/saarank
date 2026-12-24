@@ -189,7 +189,7 @@ void main() {
       await cubit.setKind(ChartKind.scorecard);
       expect(cubit.state.data!.rows.single.values.single, 660);
       await cubit.setFilterColumn('region');
-      await cubit.setFilterValue('West');
+      await cubit.setFilterValues(['West']);
       expect(cubit.state.data!.rows.single.values.single, 200);
       await cubit.close();
     },

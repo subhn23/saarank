@@ -63,11 +63,24 @@ class ChartView extends StatelessWidget {
       children: [
         switch (spec.kind) {
           ChartKind.scorecard => _scorecard(c),
+          ChartKind.bar when data.series.isNotEmpty => _SplitBars(
+            data: data,
+            rows: data.rows.take(shown).toList(),
+            group: headers.first,
+          ),
           ChartKind.bar => _Bars(rows: data.rows.take(shown).toList()),
           ChartKind.line => _Line(data: data),
           ChartKind.pie => _Pie(data: data, limited: spec.limit != null),
           ChartKind.table => _table(),
         },
+        if (data.ignored > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: SuSpace.s3),
+            child: Text(
+              '${formatNumber(data.ignored)} rows without a number are left out.',
+              style: SuType.caption(c),
+            ),
+          ),
         if (note != null && spec.kind != ChartKind.pie)
           Padding(
             padding: const EdgeInsets.only(top: SuSpace.s3),
@@ -164,6 +177,154 @@ class _Bars extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Bars made of one segment per series, with a legend. The same numbers can be
+/// read as a table, so nothing depends on telling colours apart.
+class _SplitBars extends StatefulWidget {
+  const _SplitBars({
+    required this.data,
+    required this.rows,
+    required this.group,
+  });
+
+  final ChartData data;
+  final List<ChartRow> rows;
+  final String group;
+
+  @override
+  State<_SplitBars> createState() => _SplitBarsState();
+}
+
+class _SplitBarsState extends State<_SplitBars> {
+  var _numbers = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = SuTheme.of(context);
+    final data = widget.data;
+    final palette = c.background.computeLuminance() < 0.5 ? _dark : _light;
+    final colours = [
+      for (var i = 0; i < data.series.length; i++)
+        data.otherSeries && i == data.series.length - 1
+            ? c.borderStrong
+            : Color(palette[i % palette.length]),
+    ];
+    // Negative parts cannot be stacked, so they are only listed.
+    final negative = widget.rows.any((r) => r.parts.any((p) => p < 0));
+    final numbers = _numbers || negative;
+    var widest = 0.0;
+    for (final r in widget.rows) {
+      widest = math.max(widest, (r.values.first ?? 0).toDouble());
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Wrap(
+          spacing: SuSpace.s4,
+          runSpacing: SuSpace.s2,
+          children: [
+            for (final (i, name) in data.series.indexed)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox.square(
+                    dimension: 12,
+                    child: ColoredBox(color: colours[i]),
+                  ),
+                  const SizedBox(width: SuSpace.s2),
+                  Text(name, style: SuType.caption(c)),
+                ],
+              ),
+          ],
+        ),
+        const SizedBox(height: SuSpace.s3),
+        if (numbers)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(
+              width: (data.series.length + 2) * 112,
+              child: SuDataTable(
+                columns: [widget.group, ...data.series, 'Total'],
+                rows: [
+                  for (final r in widget.rows)
+                    [
+                      r.label,
+                      for (final p in r.parts) formatNumber(p),
+                      formatNumber(r.values.first),
+                    ],
+                ],
+              ),
+            ),
+          )
+        else
+          for (final r in widget.rows)
+            Semantics(
+              label: [
+                '${r.label}: ${formatNumber(r.values.first)}',
+                for (final (i, p) in r.parts.indexed)
+                  '${data.series[i]} ${formatNumber(p)}',
+              ].join(', '),
+              excludeSemantics: true,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: SuSpace.s3),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            r.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: SuType.subtle(c).copyWith(color: c.text),
+                          ),
+                        ),
+                        Text(
+                          formatNumber(r.values.first),
+                          style: SuType.subtle(c),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: SuSpace.s1),
+                    LayoutBuilder(
+                      builder: (context, box) => SizedBox(
+                        height: 12,
+                        child: Row(
+                          children: [
+                            for (final (i, p) in r.parts.indexed)
+                              if (p > 0 && widest > 0)
+                                Container(
+                                  width: p / widest * box.maxWidth,
+                                  // A gap keeps neighbours apart without
+                                  // relying on colour.
+                                  padding: const EdgeInsets.only(right: 2),
+                                  child: ColoredBox(
+                                    color: colours[i],
+                                    child: const SizedBox.expand(),
+                                  ),
+                                ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        if (!negative)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SuButton(
+              label: numbers ? 'Show chart' : 'Show numbers',
+              kind: SuButtonKind.tertiary,
+              onPressed: () => setState(() => _numbers = !_numbers),
             ),
           ),
       ],

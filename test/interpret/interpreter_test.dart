@@ -40,6 +40,7 @@ String brief(ChartSpec s) {
       switch (f) {
         EqualsFilter() => '[${f.column}=${f.value}]',
         PeriodFilter() => '[${f.period.name}]',
+        InFilter() => '[${f.column} in ${f.values}]',
       },
     if (s.limit != null)
       '${s.ascending ? 'bottom' : 'top'}${s.limit}'

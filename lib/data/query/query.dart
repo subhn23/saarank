@@ -14,14 +14,36 @@ const groupLimits = {
   ChartKind.scorecard: 1,
 };
 
+/// Parts of a split bar that get a colour of their own.
+const maxSeries = 5;
+
 class ChartRow {
-  const ChartRow(this.label, this.values);
+  const ChartRow(this.label, this.values, [this.parts = const []]);
   final String label;
   final List<num?> values;
+
+  /// The value divided among [ChartData.series].
+  final List<num> parts;
 }
 
 class ChartData {
-  const ChartData(this.rows, {this.groups = 0, this.other});
+  const ChartData(
+    this.rows, {
+    this.groups = 0,
+    this.other,
+    this.series = const [],
+    this.otherSeries = false,
+    this.ignored = 0,
+  });
+
+  /// Names of the parts of a split bar.
+  final List<String> series;
+
+  /// The last of [series] gathers the less common values.
+  final bool otherSeries;
+
+  /// Rows left out because they have no number in the measured column.
+  final int ignored;
 
   final List<ChartRow> rows;
 
@@ -38,6 +60,7 @@ String? validateSpec(ChartSpec spec, List<Field> columns) {
   final used = [
     for (final m in spec.measures) ?m.column,
     ?spec.dimension?.column,
+    ?spec.splitBy,
     for (final f in spec.filters) f.column,
   ];
   for (final name in used) {
@@ -62,6 +85,13 @@ String? validateSpec(ChartSpec spec, List<Field> columns) {
   }
   if (d != null && d.grain != null && types[d.column] != ColumnType.date) {
     return 'Only dates can be grouped by period.';
+  }
+  if (spec.splitBy != null) {
+    final agg = spec.measures.first.agg;
+    if (spec.kind != ChartKind.bar || (agg != Agg.sum && agg != Agg.count)) {
+      return 'Only totals and counts can be split, in a bar chart.';
+    }
+    if (spec.splitBy == d?.column) return 'Split by a different column.';
   }
   for (final f in spec.filters) {
     if (f is PeriodFilter && types[f.column] != ColumnType.date) {
@@ -105,6 +135,10 @@ ChartData runChart(
       case EqualsFilter():
         where.add('$c = ?');
         args.add(filter.value);
+      case InFilter():
+        final marks = List.filled(filter.values.length, '?').join(', ');
+        where.add("ifnull(CAST($c AS TEXT), '') IN ($marks)");
+        args.addAll(filter.values);
       case PeriodFilter():
         final (from, to) = periodRange(filter.period, today);
         where.add('$c >= ? AND $c < ?');
@@ -119,15 +153,33 @@ ChartData runChart(
           ? 'COUNT(*)'
           : '${m.agg.name.toUpperCase()}(${sql(m.column!)})',
   ];
+  // Blank cells count as rows but hold no number to total or average.
+  final measured = spec.measures.first;
+  final ignored = measured.column == null || measured.agg == Agg.count
+      ? 0
+      : db
+                .select(
+                  'SELECT COUNT(*) FROM $table'
+                  '${condition.isEmpty ? ' WHERE' : '$condition AND'} '
+                  '${sql(measured.column!)} IS NULL',
+                  args,
+                )
+                .first
+                .columnAt(0)
+            as int;
   final d = spec.dimension;
   if (d == null) {
     final row = db.select(
       'SELECT ${values.join(', ')} FROM $table$condition',
       args,
     );
-    return ChartData([
-      ChartRow('', [for (final v in row.first.values) v as num?]),
-    ], groups: 1);
+    return ChartData(
+      [
+        ChartRow('', [for (final v in row.first.values) v as num?]),
+      ],
+      groups: 1,
+      ignored: ignored,
+    );
   }
 
   final c = sql(d.column);
@@ -171,7 +223,51 @@ ChartData runChart(
     final shown = rows.fold<num>(0, (a, r) => a + (r.values.first ?? 0));
     other = (summary.columnAt(1) as num) - shown;
   }
-  return ChartData(rows, groups: groups, other: other);
+  final split = spec.splitBy;
+  if (split == null) {
+    return ChartData(rows, groups: groups, other: other, ignored: ignored);
+  }
+
+  // The series are chosen from all the data, so that a filter never changes
+  // which colour a value has.
+  final s = "ifnull(CAST(${sql(split)} AS TEXT), '')";
+  final common = [
+    for (final r in db.select(
+      'SELECT $s AS s FROM $table GROUP BY s ORDER BY COUNT(*) DESC, s '
+      'LIMIT ${maxSeries + 1}',
+    ))
+      r.columnAt(0) as String,
+  ];
+  final folded = common.length > maxSeries;
+  final series = common.take(maxSeries).toList()..sort();
+  final width = series.length + (folded ? 1 : 0);
+  final parts = <String, List<num>>{};
+  for (final r in db.select(
+    'SELECT $group AS g, $s AS s, ${values.first} FROM $table$condition '
+    'GROUP BY g, s',
+    args,
+  )) {
+    final at = series.indexOf(r.columnAt(1) as String);
+    final list = parts.putIfAbsent(
+      '${r.columnAt(0) ?? '(blank)'}',
+      () => List<num>.filled(width, 0),
+    );
+    list[at < 0 ? width - 1 : at] += (r.columnAt(2) as num?) ?? 0;
+  }
+  return ChartData(
+    [
+      for (final row in rows)
+        ChartRow(row.label, row.values, parts[row.label] ?? const []),
+    ],
+    groups: groups,
+    other: other,
+    ignored: ignored,
+    series: [
+      for (final v in series) v.isEmpty ? '(blank)' : v,
+      if (folded) 'Other',
+    ],
+    otherSeries: folded,
+  );
 }
 
 ChartData runChartFile(

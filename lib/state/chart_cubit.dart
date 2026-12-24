@@ -73,7 +73,9 @@ ChartSpec defaultSpec(List<Field> columns) {
 class ChartCubit extends Cubit<ChartState> {
   ChartCubit(this.dataset, {ChartSpec? initial, this._run = runInBackground})
     : super(ChartState(spec: initial ?? defaultSpec(dataset.columns))) {
-    final filter = state.spec.filters.whereType<EqualsFilter>().firstOrNull;
+    final filter = state.spec.filters
+        .where((f) => f is! PeriodFilter)
+        .firstOrNull;
     _filterColumn = filter?.column;
     _load(state.spec, filter == null ? const [] : _valuesOf(filter.column));
   }
@@ -138,7 +140,7 @@ class ChartCubit extends Cubit<ChartState> {
 
   Future<void> setPeriod(Period? period) => _change(
     filters: [
-      ...state.spec.filters.whereType<EqualsFilter>(),
+      ...state.spec.filters.where((f) => f is! PeriodFilter),
       if (period != null) PeriodFilter(dateColumn!, period),
     ],
   );
@@ -162,12 +164,20 @@ class ChartCubit extends Cubit<ChartState> {
   String? _filterColumn;
   String? get filterColumn => _filterColumn;
 
-  Future<void> setFilterValue(Object? value) => _change(
+  /// The values now being filtered on.
+  List<String> get filterChosen => [
+    for (final f in state.spec.filters)
+      if (f is InFilter) ...f.values else if (f is EqualsFilter) '${f.value}',
+  ];
+
+  Future<void> setFilterValues(List<String> values) => _change(
     filters: [
       ...state.spec.filters.whereType<PeriodFilter>(),
-      if (value != null) EqualsFilter(_filterColumn!, value),
+      if (values.isNotEmpty) InFilter(_filterColumn!, values),
     ],
   );
+
+  Future<void> setSplit(String? column) => _change(splitBy: () => column);
 
   Future<void> _change({
     ChartKind? kind,
@@ -175,17 +185,37 @@ class ChartCubit extends Cubit<ChartState> {
     Dimension? Function()? dimension,
     List<Filter>? filters,
     List<Object>? filterValues,
-  }) => _load(
-    ChartSpec(
+    String? Function()? splitBy,
+  }) {
+    final spec = ChartSpec(
       kind: kind ?? state.spec.kind,
       measures: measures ?? state.spec.measures,
       dimension: dimension == null ? state.spec.dimension : dimension(),
       filters: filters ?? state.spec.filters,
       limit: state.spec.limit,
       ascending: state.spec.ascending,
-    ),
-    filterValues ?? state.filterValues,
-  );
+      splitBy: splitBy == null ? state.spec.splitBy : splitBy(),
+    );
+    // A split that no longer makes sense is dropped rather than refused.
+    final agg = spec.measures.first.agg;
+    final keep =
+        spec.kind == ChartKind.bar &&
+        (agg == Agg.sum || agg == Agg.count) &&
+        spec.splitBy != spec.dimension?.column;
+    return _load(
+      keep || spec.splitBy == null
+          ? spec
+          : ChartSpec(
+              kind: spec.kind,
+              measures: spec.measures,
+              dimension: spec.dimension,
+              filters: spec.filters,
+              limit: spec.limit,
+              ascending: spec.ascending,
+            ),
+      filterValues ?? state.filterValues,
+    );
+  }
 
   Future<void> _load(ChartSpec spec, List<Object> filterValues) async {
     final request = ++_latest;

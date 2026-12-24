@@ -3,11 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 import '../core/chart_spec.dart';
+import '../data/dataset_store.dart';
 import '../state/dashboard_cubit.dart';
 import 'chart/chart_editor.dart';
 import 'chart/chart_labels.dart';
 import 'ask_panel.dart';
 import 'chart/chart_view.dart';
+import 'pick_dialogs.dart';
 
 /// Scorecards pair up; other charts take a full row on a phone and half on
 /// wider screens.
@@ -26,6 +28,127 @@ class DashboardView extends StatelessWidget {
     );
     if (spec == null || cubit.isClosed) return;
     index == null ? await cubit.add(spec) : await cubit.update(index, spec);
+  }
+
+  Future<void> _create(BuildContext context) async {
+    final cubit = context.read<DashboardCubit>();
+    final name = await askName(context, 'New dashboard');
+    if (name != null && !cubit.isClosed) await cubit.create(name);
+  }
+
+  /// Takes another dashboard's charts, not its data. Columns are matched by
+  /// name.
+  Future<void> _copy(BuildContext context) async {
+    final cubit = context.read<DashboardCubit>();
+    final store = cubit.store;
+    final found = <(String, Dashboard)>[
+      for (final file in store.list())
+        for (final sheet in file.sheets)
+          for (final d in store.readDashboards(sheet) ?? const <Dashboard>[])
+            (
+              [
+                file.name,
+                if (file.sheets.length > 1) sheet.sheet,
+                d.name,
+              ].join(' · '),
+              d,
+            ),
+    ];
+    final picked = await showSuDialog<Dashboard>(
+      context,
+      builder: (ctx) => SuDialog(
+        title: 'Copy the layout of',
+        actions: [
+          SuButton(
+            label: 'Cancel',
+            kind: SuButtonKind.tertiary,
+            onPressed: () => Navigator.of(ctx).pop(),
+          ),
+        ],
+        child: SizedBox(
+          height: 320,
+          child: ListView(
+            children: [
+              for (final (label, dashboard) in found)
+                SuListTile(
+                  title: label,
+                  subtitle: '${dashboard.charts.length} charts',
+                  onTap: () => Navigator.of(ctx).pop(dashboard),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null && !cubit.isClosed) {
+      await cubit.create(picked.name, picked.charts);
+    }
+  }
+
+  Future<void> _deleteDashboard(BuildContext context) async {
+    final cubit = context.read<DashboardCubit>();
+    final name = cubit.state.names[cubit.state.current];
+    final yes = await showSuDialog<bool>(
+      context,
+      builder: (ctx) => SuDialog(
+        title: 'Delete dashboard?',
+        actions: [
+          SuButton(
+            label: 'Cancel',
+            kind: SuButtonKind.secondary,
+            onPressed: () => Navigator.of(ctx).pop(false),
+          ),
+          SuButton(
+            label: 'Delete',
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+        child: Text('"$name" will be removed. The data is not touched.'),
+      ),
+    );
+    if (yes == true && !cubit.isClosed) await cubit.deleteCurrent();
+  }
+
+  Widget _chooser(BuildContext context, DashboardState state) {
+    final cubit = context.read<DashboardCubit>();
+    return Row(
+      children: [
+        Expanded(
+          child: state.names.isEmpty
+              ? Text('No dashboards', style: SuType.subtle(SuTheme.of(context)))
+              : SuDropdown<int>(
+                  options: state.names.asMap(),
+                  value: state.current,
+                  onChanged: cubit.select,
+                ),
+        ),
+        const SizedBox(width: SuSpace.s2),
+        SuMenu(
+          items: [
+            SuMenuItem(
+              label: 'New dashboard',
+              onPressed: () => _create(context),
+            ),
+            SuMenuItem(label: 'Auto-generate', onPressed: cubit.autoGenerate),
+            SuMenuItem(
+              label: 'Copy from another',
+              onPressed: () => _copy(context),
+            ),
+            SuMenuItem(
+              label: 'Delete dashboard',
+              onPressed: state.names.isEmpty
+                  ? null
+                  : () => _deleteDashboard(context),
+            ),
+          ],
+          anchorBuilder: (_, toggle, _) => SuIconButton(
+            icon: LucideIcons.ellipsisVertical,
+            semanticLabel: 'Dashboard options',
+            onPressed: toggle,
+          ),
+        ),
+      ],
+    );
   }
 
   Future<void> _remove(BuildContext context, int index) async {
@@ -67,6 +190,8 @@ class DashboardView extends StatelessWidget {
               children: [
                 const AskPanel(),
                 const SizedBox(height: SuSpace.s4),
+                _chooser(context, state),
+                const SizedBox(height: SuSpace.s3),
                 LayoutBuilder(
                   builder: (context, box) {
                     const gap = SuSpace.s3;
@@ -81,7 +206,7 @@ class DashboardView extends StatelessWidget {
                             width: wide || tile.spec.kind == ChartKind.scorecard
                                 ? half
                                 : box.maxWidth,
-                            child: _tile(context, i, tile),
+                            child: _tile(context, i, tiles.length, tile),
                           ),
                       ],
                     );
@@ -105,7 +230,7 @@ class DashboardView extends StatelessWidget {
         },
       );
 
-  Widget _tile(BuildContext context, int index, Tile tile) {
+  Widget _tile(BuildContext context, int index, int count, Tile tile) {
     final c = SuTheme.of(context);
     final spec = tile.spec;
     final data = tile.data;
@@ -149,6 +274,20 @@ class DashboardView extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              SuIconButton(
+                icon: LucideIcons.arrowUp,
+                semanticLabel: 'Move $title earlier',
+                onPressed: index == 0
+                    ? null
+                    : () => context.read<DashboardCubit>().move(index, -1),
+              ),
+              SuIconButton(
+                icon: LucideIcons.arrowDown,
+                semanticLabel: 'Move $title later',
+                onPressed: index == count - 1
+                    ? null
+                    : () => context.read<DashboardCubit>().move(index, 1),
+              ),
               SuIconButton(
                 icon: LucideIcons.pencil,
                 semanticLabel: 'Edit $title',

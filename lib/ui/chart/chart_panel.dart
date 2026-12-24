@@ -4,6 +4,7 @@ import 'package:sutra_ui/sutra_ui.dart';
 
 import '../../core/chart_spec.dart';
 import '../../state/chart_cubit.dart';
+import '../pick_dialogs.dart';
 import 'chart_labels.dart';
 import 'chart_view.dart';
 
@@ -41,7 +42,7 @@ class ChartPanel extends StatelessWidget {
       final group = spec.dimension;
       final names = [for (final c in cubit.columns) c.$1];
       final period = spec.filters.whereType<PeriodFilter>().firstOrNull?.period;
-      final equals = spec.filters.whereType<EqualsFilter>().firstOrNull?.value;
+      final chosen = cubit.filterChosen;
       final heading = measureLabel(measure);
 
       final choices = [
@@ -75,6 +76,18 @@ class ChartPanel extends StatelessWidget {
             value: group.column,
             onChanged: cubit.setGroup,
           ),
+        if (spec.kind == ChartKind.bar &&
+            (measure.agg == Agg.sum || measure.agg == Agg.count))
+          SuDropdown<String>(
+            label: 'Split by',
+            options: {
+              '': 'Nothing',
+              for (final (name, type) in cubit.columns)
+                if (type.isLabel && name != group?.column) name: name,
+            },
+            value: spec.splitBy ?? '',
+            onChanged: (v) => cubit.setSplit(v.isEmpty ? null : v),
+          ),
         if (group?.grain != null)
           SuDropdown<TimeGrain>(
             label: 'Each',
@@ -101,12 +114,22 @@ class ChartPanel extends StatelessWidget {
           onChanged: (v) => cubit.setFilterColumn(v.isEmpty ? null : v),
         ),
         if (cubit.filterColumn != null)
-          SuDropdown<Object>(
-            label: 'Is',
-            options: {for (final v in state.filterValues) v: '$v'},
-            value: equals,
-            hint: 'Choose a value',
-            onChanged: cubit.setFilterValue,
+          SuButton(
+            label: chosen.isEmpty ? 'Choose values' : '${chosen.length} chosen',
+            kind: SuButtonKind.tertiary,
+            onPressed: () async {
+              final all = [for (final v in state.filterValues) '$v'];
+              final picked = await pickMany(
+                context,
+                title: cubit.filterColumn!,
+                options: (find) async => [
+                  for (final v in all)
+                    if (v.toLowerCase().contains(find.trim().toLowerCase())) v,
+                ],
+                selected: chosen,
+              );
+              if (picked != null) await cubit.setFilterValues(picked);
+            },
           ),
       ];
 

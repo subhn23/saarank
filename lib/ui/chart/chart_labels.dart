@@ -27,7 +27,8 @@ String chartTitle(ChartSpec spec) {
       ? ' by ${d.column}'
       : ' by ${d.grain!.name}';
   return [
-    '${measureLabel(spec.measures.first)}$by',
+    '${measureLabel(spec.measures.first)}$by'
+        '${spec.splitBy == null ? '' : ' and ${spec.splitBy}'}',
     if (spec.limit != null)
       '${spec.ascending ? 'bottom' : 'top'} ${spec.limit}'
     else if (spec.ascending)
@@ -35,6 +36,10 @@ String chartTitle(ChartSpec spec) {
     for (final f in spec.filters)
       switch (f) {
         EqualsFilter() => '${f.value}',
+        InFilter() =>
+          f.values.length > 3
+              ? '${f.values.length} values of ${f.column}'
+              : f.values.map((v) => v.isEmpty ? '(blank)' : v).join(', '),
         PeriodFilter() => _periodWords[f.period]!,
       },
   ].join(' · ');

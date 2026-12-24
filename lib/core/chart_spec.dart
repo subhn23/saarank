@@ -46,6 +46,10 @@ sealed class Filter extends Equatable {
 
   static Filter fromJson(Map<String, Object?> json) => switch (json['op']) {
     'equals' => EqualsFilter(json['column'] as String, json['value']!),
+    'in' => InFilter(
+      json['column'] as String,
+      (json['value'] as List).cast<String>(),
+    ),
     'period' => PeriodFilter(
       json['column'] as String,
       Period.values.byName(json['value'] as String),
@@ -66,6 +70,22 @@ class EqualsFilter extends Filter {
     'column': column,
     'op': 'equals',
     'value': value,
+  };
+}
+
+/// Any of several values, each as shown; a blank cell is ''.
+class InFilter extends Filter {
+  const InFilter(super.column, this.values);
+  final List<String> values;
+
+  @override
+  List<Object?> get props => [column, values];
+
+  @override
+  Map<String, Object?> toJson() => {
+    'column': column,
+    'op': 'in',
+    'value': values,
   };
 }
 
@@ -92,6 +112,7 @@ class ChartSpec extends Equatable {
     this.filters = const [],
     this.limit,
     this.ascending = false,
+    this.splitBy,
   });
 
   factory ChartSpec.fromJson(Map<String, Object?> json) {
@@ -122,6 +143,7 @@ class ChartSpec extends Equatable {
       ],
       limit: json['limit'] as int?,
       ascending: json['ascending'] == true,
+      splitBy: json['splitBy'] as String?,
     );
   }
 
@@ -136,6 +158,9 @@ class ChartSpec extends Equatable {
   /// Smallest first, for "lowest" questions.
   final bool ascending;
 
+  /// Divides each bar by the values of a second column.
+  final String? splitBy;
+
   Map<String, Object?> toJson() => {
     'version': 1,
     'chart': kind.name,
@@ -144,6 +169,7 @@ class ChartSpec extends Equatable {
     'filters': [for (final f in filters) f.toJson()],
     'limit': ?limit,
     if (ascending) 'ascending': true,
+    'splitBy': ?splitBy,
   };
 
   @override
@@ -154,5 +180,6 @@ class ChartSpec extends Equatable {
     filters,
     limit,
     ascending,
+    splitBy,
   ];
 }

@@ -86,7 +86,7 @@ void main() {
   });
 
   test('an emptied dashboard stays empty', () async {
-    store.writeDashboard(data, const []);
+    store.writeDashboards(data, const [Dashboard('Overview', [])]);
     final cubit = open();
     await cubit.ready;
     expect(cubit.state.tiles, isEmpty);

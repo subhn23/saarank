@@ -75,6 +75,14 @@ class Dataset {
 // Table names go into SQL, so only ones the importer makes are accepted.
 final _tableName = RegExp(r'^data\d*$');
 
+/// A named set of charts over one sheet.
+class Dashboard {
+  const Dashboard(this.name, this.charts);
+
+  final String name;
+  final List<ChartSpec> charts;
+}
+
 /// One SQLite file per imported dataset.
 class DatasetStore {
   DatasetStore(this.directory);
@@ -181,30 +189,51 @@ class DatasetStore {
   void delete(Dataset dataset) => File(dataset.path).deleteSync();
 
   /// Null if none has been saved. Charts that cannot be read are dropped.
-  List<ChartSpec>? readDashboard(Dataset dataset) {
+  List<Dashboard>? readDashboards(Dataset dataset) {
     final db = sqlite3.open(dataset.path, mode: OpenMode.readOnly);
     try {
-      final rows = db.select('SELECT value FROM meta WHERE key = ?', [
-        dataset.metaKey('dashboard'),
-      ]);
-      if (rows.isEmpty) return null;
-      final specs = <ChartSpec>[];
-      for (final json in jsonDecode(rows.first['value'] as String) as List) {
-        try {
-          specs.add(ChartSpec.fromJson(json as Map<String, Object?>));
-        } catch (_) {
-          // Written by a newer version, or damaged.
-        }
+      Object? read(String key) {
+        final rows = db.select('SELECT value FROM meta WHERE key = ?', [
+          dataset.metaKey(key),
+        ]);
+        return rows.isEmpty ? null : jsonDecode(rows.first['value'] as String);
       }
-      return specs;
+
+      final saved = read('dashboards');
+      if (saved != null) {
+        return [
+          for (final d in (saved as List).cast<Map<String, Object?>>())
+            Dashboard(d['name'] as String, _specs(d['charts'] as List)),
+        ];
+      }
+      // Saved before a dataset could have several.
+      final single = read('dashboard');
+      return single == null
+          ? null
+          : [Dashboard('Overview', _specs(single as List))];
     } finally {
       db.close();
     }
   }
 
-  void writeDashboard(Dataset dataset, List<ChartSpec> specs) => _writeMeta(
-    dataset,
-    dataset.metaKey('dashboard'),
-    [for (final s in specs) s.toJson()],
-  );
+  static List<ChartSpec> _specs(List<Object?> saved) {
+    final specs = <ChartSpec>[];
+    for (final json in saved) {
+      try {
+        specs.add(ChartSpec.fromJson(json as Map<String, Object?>));
+      } catch (_) {
+        // Written by a newer version, or damaged.
+      }
+    }
+    return specs;
+  }
+
+  void writeDashboards(Dataset dataset, List<Dashboard> dashboards) =>
+      _writeMeta(dataset, dataset.metaKey('dashboards'), [
+        for (final d in dashboards)
+          {
+            'name': d.name,
+            'charts': [for (final s in d.charts) s.toJson()],
+          },
+      ]);
 }

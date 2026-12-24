@@ -28,12 +28,12 @@ DataGhar itself is not changed. Built in this order.
 - [x] Show and search another sheet's columns, matched on the key
 
 ## 5. Dashboards
-- [ ] Several named dashboards per dataset: new, auto-generate, delete
-- [ ] Copy another dashboard's layout (configuration only, matched by name)
-- [ ] Bars split by a second column, with a numbers view
-- [ ] Filters accepting several values of a column
-- [ ] Move a chart earlier or later
-- [ ] Say how many rows had no number and were left out
+- [x] Several named dashboards per dataset: new, auto-generate, delete
+- [x] Copy another dashboard's layout (configuration only, matched by name)
+- [x] Bars split by a second column, with a numbers view
+- [x] Filters accepting several values of a column
+- [x] Move a chart earlier or later
+- [x] Say how many rows had no number and were left out
 
 Already in Saarank: count, sum and average; number tiles, bar, pie and table;
 automatic overview on import; delete a dataset.
