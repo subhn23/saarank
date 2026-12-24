@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 import '../edit.dart';
 import '../profile/column_type.dart';
 import 'importer.dart';
+import '../db.dart';
 
 /// A cell edited in the app that the newer file would overwrite.
 class Conflict {
@@ -69,7 +70,7 @@ Future<UpdateSummary> updateDataset(
   Progress? onProgress,
 }) async {
   final incoming = await analyzeSheets(file);
-  final db = sqlite3.open(dbPath);
+  final db = openDatabase(dbPath);
   try {
     createHistory(db);
     final meta = db.select("SELECT value FROM meta WHERE key = 'sheets'");

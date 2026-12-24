@@ -1,5 +1,3 @@
-import 'dart:isolate';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,6 +10,7 @@ import '../data/query/starter.dart';
 import '../interpret/interpreter.dart';
 import '../interpret/lexicon.dart';
 import 'chart_cubit.dart';
+import '../data/db.dart';
 
 class AskState extends Equatable {
   const AskState({
@@ -41,7 +40,7 @@ Future<Interpreter> _loadInBackground(Dataset dataset) async {
     await rootBundle.loadString('assets/lang/words.json'),
   );
   final path = dataset.path, columns = dataset.columns, table = dataset.table;
-  final values = await Isolate.run(
+  final values = await runIsolated(
     () => textValues(path, columns, table: table),
   );
   return Interpreter(lexicon, columns, values);

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:isolate';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,6 +12,7 @@ import 'edit_row_screen.dart';
 import 'labels.dart';
 import 'pick_dialogs.dart';
 import 'row_table.dart';
+import '../data/db.dart';
 
 /// Search, filters and pages over the rows of a dataset.
 class RowsView extends StatefulWidget {
@@ -87,7 +87,7 @@ class _RowsViewState extends State<RowsView> {
       context,
       title: column,
       options: (find) =>
-          Isolate.run(() => filterChoicesFile(path, index, find, table: table)),
+          runIsolated(() => filterChoicesFile(path, index, find, table: table)),
       selected: cubit.state.query.filters[column] ?? const [],
     );
     if (picked != null) await cubit.filter(column, picked);

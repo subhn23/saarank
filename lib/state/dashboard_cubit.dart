@@ -1,5 +1,3 @@
-import 'dart:isolate';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,6 +6,7 @@ import '../data/dataset_store.dart';
 import '../data/query/query.dart';
 import '../data/query/starter.dart';
 import 'chart_cubit.dart';
+import '../data/db.dart';
 
 /// One chart on a dashboard. Both [data] and [error] are null while loading.
 class Tile extends Equatable {
@@ -39,7 +38,7 @@ typedef StarterBuilder = Future<List<ChartSpec>> Function(Dataset dataset);
 
 Future<List<ChartSpec>> _buildInBackground(Dataset dataset) {
   final path = dataset.path, columns = dataset.columns, table = dataset.table;
-  return Isolate.run(() => starterDashboardFile(path, columns, table: table));
+  return runIsolated(() => starterDashboardFile(path, columns, table: table));
 }
 
 /// The dashboards of one sheet. The first is made automatically.

@@ -25,8 +25,10 @@ class _DataPageState extends State<DataPage> {
   Future<void> _import() async {
     final datasets = context.read<DatasetsCubit>();
     setState(() => _picking = true);
+    String? picked;
     try {
       final file = await pickFile();
+      picked = file?.path;
       if (file == null || !mounted) return;
       await Navigator.of(context).push(
         PageRouteBuilder<void>(
@@ -47,6 +49,7 @@ class _DataPageState extends State<DataPage> {
         );
       }
     } finally {
+      if (picked != null) discardPicked(picked);
       if (mounted) setState(() => _picking = false);
     }
   }
@@ -55,8 +58,10 @@ class _DataPageState extends State<DataPage> {
     final datasets = context.read<DatasetsCubit>();
     if (_picking) return;
     setState(() => _picking = true);
+    String? picked;
     try {
       final file = await pickFile();
+      picked = file?.path;
       if (file == null || !mounted) return;
       await Navigator.of(context).push(
         PageRouteBuilder<void>(
@@ -77,6 +82,7 @@ class _DataPageState extends State<DataPage> {
         );
       }
     } finally {
+      if (picked != null) discardPicked(picked);
       if (mounted) setState(() => _picking = false);
     }
   }

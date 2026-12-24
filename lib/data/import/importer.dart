@@ -7,6 +7,7 @@ import '../profile/column_type.dart';
 import 'csv_reader.dart';
 import 'xls_reader.dart';
 import 'xlsx_reader.dart';
+import '../db.dart';
 
 const maxColumns = 500;
 
@@ -303,7 +304,7 @@ Future<void> importTables(
 }) async {
   final temp = File('$dbPath.tmp');
   if (temp.existsSync()) temp.deleteSync();
-  final db = sqlite3.open(temp.path);
+  final db = openDatabase(temp.path);
   var done = false;
   try {
     db.execute('PRAGMA journal_mode = OFF');

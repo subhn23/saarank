@@ -6,6 +6,7 @@ import 'package:sqlite3/sqlite3.dart';
 import '../core/chart_spec.dart';
 import 'profile/column_type.dart';
 import 'query/search.dart';
+import 'db.dart';
 
 /// One sheet of an imported file.
 class Dataset {
@@ -102,7 +103,7 @@ class DatasetStore {
   }
 
   Dataset? _open(String path) {
-    final db = sqlite3.open(path, mode: OpenMode.readOnly);
+    final db = openDatabase(path, mode: OpenMode.readOnly);
     try {
       final meta = {
         for (final r in db.select('SELECT key, value FROM meta'))
@@ -152,7 +153,7 @@ class DatasetStore {
 
   /// Saved searches by name, in the order they were made.
   Map<String, RowQuery> readViews(Dataset dataset) {
-    final db = sqlite3.open(dataset.path, mode: OpenMode.readOnly);
+    final db = openDatabase(dataset.path, mode: OpenMode.readOnly);
     try {
       final rows = db.select('SELECT value FROM meta WHERE key = ?', [
         dataset.metaKey('views'),
@@ -175,7 +176,7 @@ class DatasetStore {
   );
 
   void _writeMeta(Dataset dataset, String key, Object value) {
-    final db = sqlite3.open(dataset.path);
+    final db = openDatabase(dataset.path);
     try {
       db.execute('INSERT OR REPLACE INTO meta VALUES (?, ?)', [
         key,
@@ -190,7 +191,7 @@ class DatasetStore {
 
   /// Null if none has been saved. Charts that cannot be read are dropped.
   List<Dashboard>? readDashboards(Dataset dataset) {
-    final db = sqlite3.open(dataset.path, mode: OpenMode.readOnly);
+    final db = openDatabase(dataset.path, mode: OpenMode.readOnly);
     try {
       Object? read(String key) {
         final rows = db.select('SELECT value FROM meta WHERE key = ?', [

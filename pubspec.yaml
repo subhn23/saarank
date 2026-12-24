@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.2
+  flutter_secure_storage: ^11.2.0
   path_provider: ^2.1.7
   sqlite3: ^3.9.4
   sutra_ui:
@@ -39,3 +40,9 @@ flutter:
           weight: 400
         - asset: assets/fonts/IBMPlexSansDevanagari-SemiBold.ttf
           weight: 600
+
+# SQLite with encryption (SQLite3 Multiple Ciphers) instead of plain SQLite.
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

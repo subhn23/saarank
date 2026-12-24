@@ -9,8 +9,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:saarank/data/import/importer.dart';
 import 'package:saarank/data/dataset_store.dart';
+import 'package:saarank/data/db.dart';
+import 'package:saarank/platform/key_store.dart';
 import 'package:saarank/main.dart';
 import 'package:saarank/platform/files.dart';
+
+// The system's key store asks for a password when a rebuilt app reads it, so
+// only CI, where nobody has to answer, uses the real one.
+const realKeys = bool.fromEnvironment('REAL_KEYS');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -51,10 +57,25 @@ void main() {
     await t.pumpWidget(
       RepaintBoundary(
         key: screen,
-        child: SaarankApp(directory: () async => dir),
+        child: SaarankApp(
+          directory: () async => dir,
+          loadKey: realKeys
+              ? loadDatabaseKey
+              : ({required create}) async => 'ab' * 32,
+        ),
       ),
     );
     await settle();
+    // Saved unencrypted above, as an earlier version would have.
+    final saved = Directory('${dir.path}/datasets')
+        .listSync()
+        .whereType<File>()
+        .single;
+    expect(isPlaintextDatabase(saved), isFalse);
+    expect(
+      databaseKey,
+      realKeys ? await loadDatabaseKey(create: false) : 'ab' * 32,
+    );
     await t.tap(find.text('sales'));
     await settle();
     expect(find.text('Total of sales'), findsWidgets);

@@ -1,10 +1,9 @@
-import 'dart:isolate';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/dataset_store.dart';
 import '../data/query/search.dart';
+import '../data/db.dart';
 
 class RowsState extends Equatable {
   const RowsState({
@@ -60,7 +59,7 @@ Future<RowPage> _searchInBackground(
 ) {
   final path = dataset.path, columns = dataset.columns, table = dataset.table;
   final link = dataset.linkTo(query.linked);
-  return Isolate.run(
+  return runIsolated(
     () => searchFile(
       path,
       columns,

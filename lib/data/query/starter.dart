@@ -3,6 +3,7 @@ import 'package:sqlite3/sqlite3.dart';
 import '../../core/chart_spec.dart';
 import '../profile/column_type.dart';
 import 'query.dart';
+import '../db.dart';
 
 final _money = RegExp(
   'amount|amt|sales|revenue|total|value',
@@ -102,7 +103,7 @@ List<ChartSpec> starterDashboardFile(
   List<Field> columns, {
   String table = 'data',
 }) {
-  final db = sqlite3.open(path, mode: OpenMode.readOnly);
+  final db = openDatabase(path, mode: OpenMode.readOnly);
   try {
     return starterDashboard(db, columns, table: table);
   } finally {

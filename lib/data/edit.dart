@@ -2,6 +2,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import 'dataset_store.dart';
 import 'profile/column_type.dart';
+import 'db.dart';
 
 /// One change to a stored row, newest first in [rowHistory].
 class Change {
@@ -71,7 +72,7 @@ void editRow(Dataset dataset, int row, Map<String, Object?> values) {
   if (values.containsKey(dataset.key)) {
     throw ArgumentError('The key column cannot be edited.');
   }
-  final db = sqlite3.open(dataset.path);
+  final db = openDatabase(dataset.path);
   try {
     createHistory(db);
     db.execute('BEGIN');
@@ -97,7 +98,7 @@ void editRow(Dataset dataset, int row, Map<String, Object?> values) {
 }
 
 List<Change> rowHistory(Dataset dataset, int row) {
-  final db = sqlite3.open(dataset.path, mode: OpenMode.readOnly);
+  final db = openDatabase(dataset.path, mode: OpenMode.readOnly);
   try {
     final has = db.select("SELECT 1 FROM sqlite_master WHERE name = 'changes'");
     if (has.isEmpty) return const [];

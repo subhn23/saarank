@@ -15,6 +15,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // A copy left over from an import that was interrupted.
+        File(cacheDir, "import.dat").delete()
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.saarank.app/files")
             .setMethodCallHandler { call, result ->
                 when (call.method) {

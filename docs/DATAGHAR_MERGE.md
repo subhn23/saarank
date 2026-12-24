@@ -39,7 +39,8 @@ Already in Saarank: count, sum and average; number tiles, bar, pie and table;
 automatic overview on import; delete a dataset.
 
 ## 6. Encrypted storage
-- [ ] Database encrypted with a random key held by the Android keystore
+- [x] Database encrypted with a random key held by the system (Android
+  keystore, macOS keychain, Windows credential protection, Linux keyring)
 
 ## 7. Send to another device
 - [ ] Find nearby devices on the same Wi-Fi and accept on the other screen

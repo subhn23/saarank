@@ -1,10 +1,10 @@
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../data/import/update.dart';
+import '../data/db.dart';
 
 enum UpdateStage { working, choosing, done, failed }
 
@@ -39,7 +39,7 @@ Future<UpdateSummary> _updateInBackground(
   String dbPath,
   Set<String> useFile,
   bool dryRun,
-) => Isolate.run(
+) => runIsolated(
   () => updateDataset(File(file), dbPath, useFile: useFile, dryRun: dryRun),
 );
 

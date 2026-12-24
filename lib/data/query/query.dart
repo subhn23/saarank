@@ -2,6 +2,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../../core/chart_spec.dart';
 import '../profile/column_type.dart';
+import '../db.dart';
 
 typedef Field = (String, ColumnType);
 
@@ -277,7 +278,7 @@ ChartData runChartFile(
   DateTime today, {
   String table = 'data',
 }) {
-  final db = sqlite3.open(path, mode: OpenMode.readOnly);
+  final db = openDatabase(path, mode: OpenMode.readOnly);
   try {
     return runChart(db, spec, columns, today, table: table);
   } finally {
@@ -303,7 +304,7 @@ List<Object> distinctValues(
   int limit = 100,
   String table = 'data',
 }) {
-  final db = sqlite3.open(path, mode: OpenMode.readOnly);
+  final db = openDatabase(path, mode: OpenMode.readOnly);
   try {
     return [
       for (final r in db.select(

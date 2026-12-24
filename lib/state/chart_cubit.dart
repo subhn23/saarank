@@ -1,5 +1,3 @@
-import 'dart:isolate';
-
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,6 +6,7 @@ import '../data/dataset_store.dart';
 import '../data/profile/column_type.dart';
 import '../data/query/query.dart';
 import '../data/query/starter.dart';
+import '../data/db.dart';
 
 class ChartState extends Equatable {
   const ChartState({
@@ -38,7 +37,7 @@ typedef ChartRunner = Future<ChartData> Function(
 Future<ChartData> runInBackground(Dataset dataset, ChartSpec spec) {
   final today = DateTime.now();
   final path = dataset.path, columns = dataset.columns, table = dataset.table;
-  return Isolate.run(
+  return runIsolated(
     () => runChartFile(path, spec, columns, today, table: table),
   );
 }

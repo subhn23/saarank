@@ -9,7 +9,12 @@ void main() {
   tearDown(() => dir.deleteSync(recursive: true));
 
   testWidgets('starts on an empty data page and keeps the theme', (t) async {
-    await t.pumpWidget(SaarankApp(directory: () async => dir));
+    await t.pumpWidget(
+      SaarankApp(
+        directory: () async => dir,
+        loadKey: ({required create}) async => 'ab' * 32,
+      ),
+    );
     await t.pumpAndSettle();
     expect(find.text('Import file'), findsOneWidget);
     expect(find.text('Import a CSV or Excel file to begin.'), findsOneWidget);
@@ -22,5 +27,17 @@ void main() {
       File('${dir.path}/settings.json').readAsStringSync(),
       contains('"brightness":"dark"'),
     );
+  });
+
+  testWidgets('without a key nothing is opened', (t) async {
+    await t.pumpWidget(
+      SaarankApp(
+        directory: () async => dir,
+        loadKey: ({required create}) async => throw StateError('no keyring'),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Your data cannot be opened safely'), findsOneWidget);
+    expect(find.text('Import file'), findsNothing);
   });
 }

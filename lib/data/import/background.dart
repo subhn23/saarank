@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'importer.dart';
+import '../db.dart';
 
 /// Work running on another isolate, so the screen stays responsive.
 class BackgroundTask<T> {
@@ -23,6 +24,7 @@ Future<BackgroundTask<T>> _start<T>(
   final isolate = await Isolate.spawn(_run<T>, (
     port.sendPort,
     work,
+    databaseKey,
   ), onExit: port.sendPort);
   var cancelled = false;
   port.listen((message) {
@@ -48,8 +50,11 @@ Future<BackgroundTask<T>> _start<T>(
   });
 }
 
-Future<void> _run<T>((SendPort, Future<T> Function(Progress)) args) async {
-  final (port, work) = args;
+Future<void> _run<T>(
+  (SendPort, Future<T> Function(Progress), String?) args,
+) async {
+  final (port, work, key) = args;
+  databaseKey = key;
   try {
     port.send((true, await work(port.send)));
   } on FormatException catch (e) {

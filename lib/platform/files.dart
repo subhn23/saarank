@@ -25,6 +25,14 @@ Future<({String path, String name})?> pickFile() async {
   return file == null ? null : (path: file.path, name: file.name);
 }
 
+/// Removes the copy [pickFile] made, so that no unencrypted copy of the data
+/// is left behind. Elsewhere the path is the user's own file and is left alone.
+void discardPicked(String path) {
+  if (!Platform.isAndroid) return;
+  final copy = File(path);
+  if (copy.existsSync()) copy.deleteSync();
+}
+
 Future<String> filesDirectory() async => Platform.isAndroid
     ? (await _channel.invokeMethod<String>('filesDir'))!
     : (await getApplicationSupportDirectory()).path;

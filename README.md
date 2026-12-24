@@ -16,6 +16,17 @@ set kinds of question work. See [PLAN.md](PLAN.md).
 **Look:** built on [`sutra_ui`](https://github.com/subhn23/sutra_ui), like
 [Kavach](https://github.com/subhn23/kavach). Fonts are IBM Plex (SIL OFL), icons Lucide (ISC).
 
+## Your data
+
+Imported data is stored encrypted, with a random key that the system holds
+(Android keystore, macOS keychain, Windows credential protection, Linux keyring).
+**If that key is lost, for example by uninstalling or resetting, the data cannot
+be recovered.** That includes edits and dashboards, so keep your original files.
+
+On Linux a keyring must be unlocked, and building needs `libsecret-1-dev`. On
+macOS an unsigned or locally signed build asks for your password after each
+rebuild before it can read the key.
+
 ## Build
 
 Needs Flutter (stable) and the Android SDK. Android 10 or later.

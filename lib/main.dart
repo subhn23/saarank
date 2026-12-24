@@ -12,6 +12,8 @@ import 'platform/files.dart';
 import 'state/datasets_cubit.dart';
 import 'state/settings_cubit.dart';
 import 'ui/home_shell.dart';
+import 'data/db.dart';
+import 'platform/key_store.dart';
 
 void main() {
   LicenseRegistry.addLicense(() async* {
@@ -25,7 +27,14 @@ void main() {
 Future<Directory> _appDirectory() async => Directory(await filesDirectory());
 
 class SaarankApp extends StatefulWidget {
-  const SaarankApp({super.key, this.directory = _appDirectory});
+  const SaarankApp({
+    super.key,
+    this.directory = _appDirectory,
+    this.loadKey = loadDatabaseKey,
+  });
+
+  /// Supplies the database key.
+  final Future<String> Function({required bool create}) loadKey;
 
   /// Where datasets and settings are kept.
   final Future<Directory> Function() directory;
@@ -38,17 +47,38 @@ class _SaarankAppState extends State<SaarankApp> {
   DatasetStore? _store;
   File? _settingsFile;
 
+  var _locked = false;
+
   @override
   void initState() {
     super.initState();
-    widget.directory().then((dir) {
+    _start();
+  }
+
+  Future<void> _start() async {
+    try {
+      final dir = await widget.directory();
+      final datasets = Directory('${dir.path}/datasets');
+      databaseKey = await widget.loadKey(
+        create: !hasEncryptedDatabases(datasets),
+      );
+      // Datasets saved before encryption was added.
+      if (hasPlainDatabases(datasets)) {
+        await runIsolated(_encrypt(datasets.path));
+      }
       if (!mounted) return;
       setState(() {
-        _store = DatasetStore(Directory('${dir.path}/datasets'));
+        _store = DatasetStore(datasets);
         _settingsFile = File('${dir.path}/settings.json');
       });
-    });
+    } catch (_) {
+      // Never carry on unencrypted.
+      if (mounted) setState(() => _locked = true);
+    }
   }
+
+  static void Function() _encrypt(String path) =>
+      () => encryptPlainDatabases(Directory(path));
 
   @override
   Widget build(BuildContext context) => ScrollConfiguration(
@@ -60,6 +90,19 @@ class _SaarankAppState extends State<SaarankApp> {
   );
 
   Widget _app() {
+    if (_locked) {
+      return const SuApp(
+        title: 'Saarank',
+        home: SuEmptyState(
+          kind: SuEmptyKind.error,
+          title: 'Your data cannot be opened safely',
+          message:
+              'The key to your data could not be read from the system. Allow '
+              'access if you are asked, and on Linux check that a keyring is '
+              'unlocked. Then open the app again. Nothing was changed.',
+        ),
+      );
+    }
     final file = _settingsFile;
     if (file == null) {
       return const SuApp(title: 'Saarank', home: SizedBox.expand());

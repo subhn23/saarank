@@ -3,6 +3,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../profile/column_type.dart';
 import 'query.dart';
+import '../db.dart';
 
 /// What the user is looking for in the rows. Columns are referred to by name,
 /// so that a saved search still works after a file update.
@@ -269,7 +270,7 @@ RowPage searchFile(
   String table = 'data',
   Link? link,
 }) {
-  final db = sqlite3.open(path, mode: OpenMode.readOnly);
+  final db = openDatabase(path, mode: OpenMode.readOnly);
   try {
     return searchRows(
       db,
@@ -290,7 +291,7 @@ List<String> filterChoicesFile(
   String find, {
   String table = 'data',
 }) {
-  final db = sqlite3.open(path, mode: OpenMode.readOnly);
+  final db = openDatabase(path, mode: OpenMode.readOnly);
   try {
     return filterChoices(db, column, find: find, table: table);
   } finally {
