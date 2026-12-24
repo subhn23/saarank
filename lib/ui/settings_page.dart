@@ -1,18 +1,19 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 import '../app/saarank_mark.dart';
-import '../app/settings.dart';
+import '../state/settings_cubit.dart';
 import 'common.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.settings});
-
-  final AppSettings settings;
+  const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     final c = SuTheme.of(context);
+    final cubit = context.watch<SettingsCubit>();
+    final settings = cubit.state;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -30,16 +31,16 @@ class SettingsPage extends StatelessWidget {
                   'dark': 'Dark',
                 },
                 value: settings.brightness?.name ?? 'system',
-                onChanged: (v) => settings.brightness = Brightness.values
-                    .where((b) => b.name == v)
-                    .firstOrNull,
+                onChanged: (v) => cubit.setBrightness(
+                  Brightness.values.where((b) => b.name == v).firstOrNull,
+                ),
               ),
               const SizedBox(height: SuSpace.s6),
               Text('Accent', style: SuType.heading(c)),
               const SizedBox(height: SuSpace.s3),
               SuAccentPicker(
                 selected: settings.accent,
-                onChanged: (a) => settings.accent = a,
+                onChanged: cubit.setAccent,
               ),
               const SizedBox(height: SuSpace.s6),
               Text('About', style: SuType.heading(c)),

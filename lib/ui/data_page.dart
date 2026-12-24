@@ -1,33 +1,28 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 import '../data/dataset_store.dart';
 import '../platform/files.dart';
+import '../state/datasets_cubit.dart';
 import 'common.dart';
 import 'dataset_view.dart';
 import 'import_screen.dart';
 
 /// Imported files. Two panes on wide screens, one at a time on phones.
 class DataPage extends StatefulWidget {
-  const DataPage({super.key, required this.store});
-
-  final DatasetStore store;
+  const DataPage({super.key});
 
   @override
   State<DataPage> createState() => _DataPageState();
 }
 
 class _DataPageState extends State<DataPage> {
-  late var _datasets = widget.store.list();
-  String? _openPath;
-  var _query = '';
+  /// Stops a second file picker opening; nothing else needs to know.
   var _picking = false;
 
-  Dataset? get _open => _datasets.where((d) => d.path == _openPath).firstOrNull;
-
-  void _refresh() => setState(() => _datasets = widget.store.list());
-
   Future<void> _import() async {
+    final datasets = context.read<DatasetsCubit>();
     setState(() => _picking = true);
     try {
       final file = await pickFile();
@@ -35,13 +30,13 @@ class _DataPageState extends State<DataPage> {
       await Navigator.of(context).push(
         PageRouteBuilder<void>(
           pageBuilder: (_, _, _) => ImportScreen(
-            store: widget.store,
+            store: datasets.store,
             path: file.path,
             fileName: file.name,
           ),
         ),
       );
-      if (mounted) _refresh();
+      if (!datasets.isClosed) datasets.reload();
     } catch (_) {
       if (mounted) {
         showSuToast(
@@ -56,6 +51,7 @@ class _DataPageState extends State<DataPage> {
   }
 
   Future<void> _delete(Dataset dataset) async {
+    final datasets = context.read<DatasetsCubit>();
     final yes = await showSuDialog<bool>(
       context,
       builder: (ctx) => SuDialog(
@@ -77,22 +73,21 @@ class _DataPageState extends State<DataPage> {
         ),
       ),
     );
-    if (yes != true || !mounted) return;
-    widget.store.delete(dataset);
-    _refresh();
+    if (yes == true) datasets.delete(dataset);
   }
 
   @override
   Widget build(BuildContext context) {
-    final open = _open;
+    final cubit = context.watch<DatasetsCubit>();
+    final open = cubit.state.open;
     return PopScope(
       canPop: open == null,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _openPath = null);
+        if (!didPop) cubit.closeDataset();
       },
       child: SuTwoPane(
         showDetail: open != null,
-        list: _list(),
+        list: _list(cubit),
         emptyDetail: Center(
           child: Text(
             'Select a dataset',
@@ -104,10 +99,7 @@ class _DataPageState extends State<DataPage> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TopBar(
-                    title: open.name,
-                    onBack: () => setState(() => _openPath = null),
-                  ),
+                  TopBar(title: open.name, onBack: cubit.closeDataset),
                   Expanded(
                     child: DatasetView(
                       key: ValueKey(open.path),
@@ -121,11 +113,8 @@ class _DataPageState extends State<DataPage> {
     );
   }
 
-  Widget _list() {
-    final shown = [
-      for (final d in _datasets)
-        if (d.name.toLowerCase().contains(_query.toLowerCase())) d,
-    ];
+  Widget _list(DatasetsCubit cubit) {
+    final DatasetsState(:datasets, :shown, :openPath) = cubit.state;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -138,10 +127,10 @@ class _DataPageState extends State<DataPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_datasets.isNotEmpty) ...[
+                    if (datasets.isNotEmpty) ...[
                       SuSearchField(
                         label: 'Search datasets',
-                        onChanged: (v) => setState(() => _query = v),
+                        onChanged: cubit.search,
                       ),
                       const SizedBox(height: SuSpace.s3),
                     ],
@@ -153,7 +142,7 @@ class _DataPageState extends State<DataPage> {
                   ],
                 ),
               ),
-              if (_datasets.isEmpty)
+              if (datasets.isEmpty)
                 const SuEmptyState(
                   icon: LucideIcons.fileSpreadsheet,
                   title: "Your data's essence, offline.",
@@ -164,8 +153,8 @@ class _DataPageState extends State<DataPage> {
                   leading: SuAvatar(name: d.name),
                   title: d.name,
                   subtitle: '${d.rows} rows, ${d.columns.length} columns',
-                  selected: d.path == _openPath,
-                  onTap: () => setState(() => _openPath = d.path),
+                  selected: d.path == openPath,
+                  onTap: () => cubit.openDataset(d.path),
                 ),
             ],
           ),

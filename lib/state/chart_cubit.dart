@@ -1,0 +1,221 @@
+import 'dart:isolate';
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../core/chart_spec.dart';
+import '../data/dataset_store.dart';
+import '../data/profile/column_type.dart';
+import '../data/query/query.dart';
+
+class ChartState extends Equatable {
+  const ChartState({
+    required this.spec,
+    this.data,
+    this.error,
+    this.filterValues = const [],
+  });
+
+  final ChartSpec spec;
+
+  /// Null while loading.
+  final ChartData? data;
+  final String? error;
+
+  /// Choices for the column being filtered on.
+  final List<Object> filterValues;
+
+  @override
+  List<Object?> get props => [spec, data, error, filterValues];
+}
+
+typedef ChartRunner = Future<ChartData> Function(
+  String path,
+  ChartSpec spec,
+  List<Field> columns,
+);
+
+Future<ChartData> _runInBackground(
+  String path,
+  ChartSpec spec,
+  List<Field> columns,
+) {
+  final today = DateTime.now();
+  return Isolate.run(() => runChartFile(path, spec, columns, today));
+}
+
+final _money = RegExp(
+  'amount|amt|sales|revenue|total|value',
+  caseSensitive: false,
+);
+
+/// A sensible first chart: the most money-like number by the first category.
+ChartSpec defaultSpec(List<Field> columns) {
+  final numbers = [
+    for (final (name, type) in columns)
+      if (roleFor(name, type) == ColumnRole.measure) name,
+  ];
+  final value =
+      numbers.where(_money.hasMatch).firstOrNull ?? numbers.firstOrNull;
+  final measure = value == null
+      ? const Measure(Agg.count)
+      : Measure(Agg.sum, value);
+  for (final (name, type) in columns) {
+    if (type == ColumnType.text) {
+      return ChartSpec(
+        kind: ChartKind.bar,
+        measures: [measure],
+        dimension: Dimension(name),
+      );
+    }
+  }
+  for (final (name, type) in columns) {
+    if (type == ColumnType.date) {
+      return ChartSpec(
+        kind: ChartKind.line,
+        measures: [measure],
+        dimension: Dimension(name, TimeGrain.month),
+      );
+    }
+  }
+  return ChartSpec(kind: ChartKind.scorecard, measures: [measure]);
+}
+
+class ChartCubit extends Cubit<ChartState> {
+  ChartCubit(this.dataset, {this._run = _runInBackground})
+    : super(ChartState(spec: defaultSpec(dataset.columns))) {
+    _load(state.spec, const []);
+  }
+
+  final Dataset dataset;
+  final ChartRunner _run;
+  var _latest = 0;
+
+  List<Field> get columns => dataset.columns;
+
+  ColumnType? _typeOf(String? name) =>
+      columns.where((c) => c.$1 == name).firstOrNull?.$2;
+
+  List<String> get numberColumns => [
+    for (final (name, type) in columns)
+      if (type == ColumnType.integer || type == ColumnType.decimal) name,
+  ];
+
+  Dimension _dimension(String column) => Dimension(
+    column,
+    _typeOf(column) == ColumnType.date ? TimeGrain.month : null,
+  );
+
+  Future<void> setKind(ChartKind kind) {
+    final spec = state.spec;
+    var dimension = spec.dimension;
+    final date = dateColumn;
+    if (kind == ChartKind.scorecard) {
+      dimension = null;
+    } else if (kind == ChartKind.line && date != null) {
+      // A line implies an order, so it runs through time, not across names.
+      if (_typeOf(dimension?.column) != ColumnType.date) {
+        dimension = _dimension(date);
+      }
+    } else {
+      dimension ??= _dimension(columns.first.$1);
+    }
+    return _change(kind: kind, dimension: () => dimension);
+  }
+
+  /// Null means "count rows".
+  Future<void> setValue(String? column) {
+    final agg = state.spec.measures.first.agg;
+    final measure = column == null
+        ? const Measure(Agg.count)
+        : Measure(agg == Agg.count ? Agg.sum : agg, column);
+    return _change(measures: [measure]);
+  }
+
+  Future<void> setAgg(Agg agg) =>
+      _change(measures: [Measure(agg, state.spec.measures.first.column)]);
+
+  Future<void> setGroup(String column) =>
+      _change(dimension: () => _dimension(column));
+
+  Future<void> setGrain(TimeGrain grain) =>
+      _change(dimension: () => Dimension(state.spec.dimension!.column, grain));
+
+  /// The date column the period filter applies to.
+  String? get dateColumn =>
+      columns.where((c) => c.$2 == ColumnType.date).firstOrNull?.$1;
+
+  Future<void> setPeriod(Period? period) => _change(
+    filters: [
+      ...state.spec.filters.whereType<EqualsFilter>(),
+      if (period != null) PeriodFilter(dateColumn!, period),
+    ],
+  );
+
+  /// Chooses the column to filter on; no value is applied yet.
+  Future<void> setFilterColumn(String? column) {
+    final values = column == null
+        ? const <Object>[]
+        : distinctValues(
+            dataset.path,
+            columns.indexWhere((c) => c.$1 == column),
+          );
+    _filterColumn = column;
+    return _change(
+      filters: [...state.spec.filters.whereType<PeriodFilter>()],
+      filterValues: values,
+    );
+  }
+
+  String? _filterColumn;
+  String? get filterColumn => _filterColumn;
+
+  Future<void> setFilterValue(Object? value) => _change(
+    filters: [
+      ...state.spec.filters.whereType<PeriodFilter>(),
+      if (value != null) EqualsFilter(_filterColumn!, value),
+    ],
+  );
+
+  Future<void> _change({
+    ChartKind? kind,
+    List<Measure>? measures,
+    Dimension? Function()? dimension,
+    List<Filter>? filters,
+    List<Object>? filterValues,
+  }) => _load(
+    ChartSpec(
+      kind: kind ?? state.spec.kind,
+      measures: measures ?? state.spec.measures,
+      dimension: dimension == null ? state.spec.dimension : dimension(),
+      filters: filters ?? state.spec.filters,
+    ),
+    filterValues ?? state.filterValues,
+  );
+
+  Future<void> _load(ChartSpec spec, List<Object> filterValues) async {
+    final request = ++_latest;
+    emit(ChartState(spec: spec, filterValues: filterValues));
+    ChartData? data;
+    String? error = validateSpec(spec, columns);
+    if (error == null) {
+      try {
+        data = await _run(dataset.path, spec, columns);
+      } on FormatException catch (e) {
+        error = e.message;
+      } catch (e) {
+        error = 'The chart could not be calculated.';
+      }
+    }
+    // A newer choice may have been made while this one was running.
+    if (isClosed || request != _latest) return;
+    emit(
+      ChartState(
+        spec: spec,
+        data: data,
+        error: error,
+        filterValues: filterValues,
+      ),
+    );
+  }
+}

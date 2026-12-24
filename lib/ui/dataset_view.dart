@@ -1,10 +1,15 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 import '../data/dataset_store.dart';
+import '../state/chart_cubit.dart';
+import 'chart/chart_panel.dart';
 import 'labels.dart';
 
-/// The first rows of a dataset. Charts join this in the next milestone.
+enum _View { chart, rows }
+
+/// A chart of a dataset, or its first rows.
 class DatasetView extends StatefulWidget {
   const DatasetView({super.key, required this.dataset, required this.onDelete});
 
@@ -17,29 +22,61 @@ class DatasetView extends StatefulWidget {
 
 class _DatasetViewState extends State<DatasetView> {
   late final _rows = widget.dataset.preview();
+  var _view = _View.chart;
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ChartCubit(widget.dataset),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              SuSpace.s4,
+              SuSpace.s3,
+              SuSpace.s2,
+              0,
+            ),
+            child: Row(
+              children: [
+                SuSegmented<_View>(
+                  options: const {_View.chart: 'Chart', _View.rows: 'Rows'},
+                  value: _view,
+                  onChanged: (v) => setState(() => _view = v),
+                ),
+                const Spacer(),
+                SuIconButton(
+                  icon: LucideIcons.trash2,
+                  semanticLabel: 'Delete dataset',
+                  onPressed: widget.onDelete,
+                ),
+              ],
+            ),
+          ),
+          // Both stay built, so the chart choices survive a look at the rows.
+          Expanded(
+            child: IndexedStack(
+              index: _view.index,
+              sizing: StackFit.expand,
+              children: [const ChartPanel(), _table(context)],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _table(BuildContext context) {
     final c = SuTheme.of(context);
     final d = widget.dataset;
     return ListView(
       children: [
         Padding(
           padding: const EdgeInsets.all(SuSpace.s4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'First ${_rows.length} of ${d.rows} rows',
-                  style: SuType.subtle(c),
-                ),
-              ),
-              SuIconButton(
-                icon: LucideIcons.trash2,
-                semanticLabel: 'Delete dataset',
-                onPressed: widget.onDelete,
-              ),
-            ],
+          child: Text(
+            'First ${_rows.length} of ${d.rows} rows',
+            style: SuType.subtle(c),
           ),
         ),
         SingleChildScrollView(

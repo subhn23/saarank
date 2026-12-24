@@ -2,18 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 import '../app/saarank_mark.dart';
-import '../app/settings.dart';
-import '../data/dataset_store.dart';
 import 'common.dart';
 import 'data_page.dart';
 import 'settings_page.dart';
 
 /// Bottom bar on phones, rail or sidebar on wider screens.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.store, required this.settings});
-
-  final DatasetStore store;
-  final AppSettings settings;
+  const HomeShell({super.key});
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -42,9 +37,7 @@ class _HomeShellState extends State<HomeShell> {
             Text('Saarank', style: SuType.heading(c)),
           ],
         ),
-        body: _tab == 0
-            ? DataPage(store: widget.store)
-            : SettingsPage(settings: widget.settings),
+        body: _tab == 0 ? const DataPage() : const SettingsPage(),
       ),
     );
   }

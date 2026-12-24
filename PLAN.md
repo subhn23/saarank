@@ -30,8 +30,9 @@ Live data connectors, collaboration, free-form report canvas, "why" questions, v
 | Need | Choice | Note |
 |---|---|---|
 | UI | Flutter, `minSdk 29`, `sutra_ui` | Same look as Kavach |
+| State | `flutter_bloc` cubits | No routing package |
 | Storage and queries | SQLite (`sqlite3` / `drift`) | Revisit DuckDB only if benchmarks fail |
-| Charts | `fl_chart` | |
+| Charts | Own drawing | Matches the flat design; no extra package |
 | CSV / Excel | Own streaming readers | Keeps memory low on large files |
 | PDF | `pdf` | Hindi text shaping must be verified early; fallback is to embed rendered images |
 | AI (later) | llama.cpp or LiteRT-LM behind an interface | Decided by benchmark |

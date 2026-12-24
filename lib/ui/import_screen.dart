@@ -1,18 +1,18 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 import '../data/dataset_store.dart';
-import '../data/import/background.dart';
 import '../data/import/importer.dart';
 import '../data/profile/column_type.dart';
+import '../state/import_cubit.dart';
 import 'common.dart';
 import 'labels.dart';
 
 final _isoStart = RegExp(r'^\d{4}-');
 
-/// Reads the file, lets the user choose a sheet and correct column types, then
-/// imports it.
-class ImportScreen extends StatefulWidget {
+/// Shows the progress of an import and lets the user adjust it.
+class ImportScreen extends StatelessWidget {
   const ImportScreen({
     super.key,
     required this.store,
@@ -25,150 +25,81 @@ class ImportScreen extends StatefulWidget {
   final String fileName;
 
   @override
-  State<ImportScreen> createState() => _ImportScreenState();
-}
-
-class _ImportScreenState extends State<ImportScreen> {
-  Analysis? _analysis;
-  List<String> _sheets = const [];
-  var _sheet = 0;
-  String? _error;
-  String? _busy;
-  var _rows = 0;
-  void Function()? _cancel;
-  var _closed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _analyze();
-  }
-
-  @override
-  void dispose() {
-    _closed = true;
-    _cancel?.call();
-    super.dispose();
-  }
-
-  void _track(void Function() cancel) {
-    _closed ? cancel() : _cancel = cancel;
-  }
-
-  void _progress(int rows) {
-    if (mounted) setState(() => _rows = rows);
-  }
-
-  Future<void> _run(String label, Future<void> Function() work) async {
-    setState(() {
-      _busy = label;
-      _error = null;
-      _rows = 0;
-    });
-    try {
-      await work();
-    } catch (e) {
-      if (mounted) setState(() => _error = '$e');
-    } finally {
-      _cancel = null;
-      if (mounted) setState(() => _busy = null);
-    }
-  }
-
-  void _analyze() => _run('Reading', () async {
-    _analysis = null;
-    final task = await analyzeInBackground(
-      widget.path,
-      _progress,
-      sheet: _sheet,
-    );
-    _track(task.cancel);
-    final analysis = await task.result;
-    if (analysis == null) return;
-    _analysis = analysis;
-    _sheets = analysis.sheets;
-  });
-
-  void _import() => _run('Importing', () async {
-    final sheetName = _sheets.length > 1 ? ' – ${_sheets[_sheet]}' : '';
-    final task = await importInBackground(
-      widget.path,
-      _analysis!,
-      widget.store.newPath(),
-      '${widget.fileName}$sheetName',
-      _progress,
-    );
-    _track(task.cancel);
-    if (await task.result == true && mounted) Navigator.of(context).pop();
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final c = SuTheme.of(context);
-    final analysis = _analysis;
-    return HindiFallback(
+  Widget build(BuildContext context) => BlocProvider(
+    create: (_) => ImportCubit(store: store, path: path, fileName: fileName),
+    child: HindiFallback(
       child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TopBar(
-              title: widget.fileName,
-              onBack: () => Navigator.of(context).pop(),
-            ),
-            if (_sheets.length > 1 && _busy != 'Importing')
-              Padding(
-                padding: const EdgeInsets.all(SuSpace.s4),
-                child: SuDropdown<int>(
-                  label: 'Sheet',
-                  options: _sheets.asMap(),
-                  value: _sheet,
-                  onChanged: (i) {
-                    if (i == _sheet || _busy != null) return;
-                    _sheet = i;
-                    _analyze();
-                  },
-                ),
-              ),
-            Expanded(
-              child: _busy != null
-                  ? _working(c, analysis)
-                  : _error != null
-                  ? SuEmptyState(
-                      kind: SuEmptyKind.error,
-                      title: 'Could not import',
-                      message: _error,
-                    )
-                  : analysis == null
-                  ? const SizedBox.shrink()
-                  : _columns(c, analysis),
-            ),
-            if (analysis != null && _busy == null && _error == null)
-              Padding(
-                padding: const EdgeInsets.all(SuSpace.s4),
-                child: SuButton(
-                  label: 'Import',
-                  icon: LucideIcons.check,
-                  onPressed: _import,
-                ),
-              ),
-          ],
+        child: BlocConsumer<ImportCubit, ImportState>(
+          listenWhen: (_, s) => s.stage == ImportStage.done,
+          listener: (context, _) => Navigator.of(context).pop(),
+          builder: _page,
         ),
       ),
+    ),
+  );
+
+  Widget _page(BuildContext context, ImportState state) {
+    final c = SuTheme.of(context);
+    final cubit = context.read<ImportCubit>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TopBar(title: fileName, onBack: () => Navigator.of(context).pop()),
+        if (state.sheets.length > 1 && state.stage != ImportStage.importing)
+          Padding(
+            padding: const EdgeInsets.all(SuSpace.s4),
+            child: SuDropdown<int>(
+              label: 'Sheet',
+              options: state.sheets.asMap(),
+              value: state.sheet,
+              onChanged: cubit.selectSheet,
+            ),
+          ),
+        Expanded(
+          child: switch (state.stage) {
+            ImportStage.reading ||
+            ImportStage.importing => _working(context, c, state),
+            ImportStage.failed => SuEmptyState(
+              kind: SuEmptyKind.error,
+              title: 'Could not import',
+              message: state.error,
+            ),
+            ImportStage.review => _columns(cubit, c, state),
+            ImportStage.done => const SizedBox.shrink(),
+          },
+        ),
+        if (state.stage == ImportStage.review)
+          Padding(
+            padding: const EdgeInsets.all(SuSpace.s4),
+            child: SuButton(
+              label: 'Import',
+              icon: LucideIcons.check,
+              onPressed: cubit.import,
+            ),
+          ),
+      ],
     );
   }
 
-  Widget _working(SuColors c, Analysis? analysis) => Center(
+  Widget _working(
+    BuildContext context,
+    SuColors c,
+    ImportState state,
+  ) => Center(
     child: Padding(
       padding: const EdgeInsets.all(SuSpace.s6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (analysis == null)
+          if (state.stage == ImportStage.reading)
             const SuSpinner(size: 40)
           else
-            SuProgressBar(value: _rows / analysis.rows),
+            SuProgressBar(value: state.rows / state.analysis!.rows),
           const SizedBox(height: SuSpace.s4),
-          Text('$_busy… $_rows rows', style: SuType.subtle(c)),
+          Text(
+            '${state.stage == ImportStage.reading ? 'Reading' : 'Importing'}… ${state.rows} rows',
+            style: SuType.subtle(c),
+          ),
           const SizedBox(height: SuSpace.s4),
           SuButton(
             label: 'Cancel',
@@ -180,27 +111,36 @@ class _ImportScreenState extends State<ImportScreen> {
     ),
   );
 
-  Widget _columns(SuColors c, Analysis a) => ListView.builder(
-    itemCount: a.columns.length + 1,
-    itemBuilder: (context, i) {
-      if (i == 0) {
-        final skipped = a.skippedRows;
-        return Padding(
-          padding: const EdgeInsets.all(SuSpace.s4),
-          child: Text(
-            '${a.rows} rows, ${a.columns.length} columns. '
-            'Check the column types, then import.'
-            '${skipped > 0 ? ' Skipped $skipped title row(s) above the header.' : ''}',
-            style: SuType.subtle(c),
-          ),
-        );
-      }
-      return _column(c, a.columns[i - 1]);
-    },
-  );
+  Widget _columns(ImportCubit cubit, SuColors c, ImportState state) {
+    final a = state.analysis!;
+    return ListView.builder(
+      itemCount: a.columns.length + 1,
+      itemBuilder: (context, i) {
+        if (i == 0) {
+          final skipped = a.skippedRows;
+          return Padding(
+            padding: const EdgeInsets.all(SuSpace.s4),
+            child: Text(
+              '${a.rows} rows, ${a.columns.length} columns. '
+              'Check the column types, then import.'
+              '${skipped > 0 ? ' Skipped $skipped title row(s) above the header.' : ''}',
+              style: SuType.subtle(c),
+            ),
+          );
+        }
+        return _column(cubit, c, a.columns[i - 1], i - 1, state.types[i - 1]);
+      },
+    );
+  }
 
-  Widget _column(SuColors c, ColumnInfo column) {
-    final blank = column.misfits[column.type] ?? 0;
+  Widget _column(
+    ImportCubit cubit,
+    SuColors c,
+    ColumnInfo column,
+    int index,
+    ColumnType type,
+  ) {
+    final blank = column.misfits[type] ?? 0;
     return Container(
       padding: const EdgeInsets.all(SuSpace.s4),
       decoration: BoxDecoration(
@@ -215,8 +155,8 @@ class _ImportScreenState extends State<ImportScreen> {
                 Text(column.name, style: SuType.body(c)),
                 Text(
                   [
-                    '${roleLabel(column.role)} · e.g. ${column.samples.join(', ')}',
-                    if (column.type == ColumnType.date &&
+                    '${roleLabel(roleFor(column.name, type))} · e.g. ${column.samples.join(', ')}',
+                    if (type == ColumnType.date &&
                         !column.samples.every(_isoStart.hasMatch))
                       column.dateOrder == DateOrder.dayFirst
                           ? 'Short dates read as day/month/year'
@@ -235,8 +175,8 @@ class _ImportScreenState extends State<ImportScreen> {
             width: 164,
             child: SuDropdown<ColumnType>(
               options: {for (final t in ColumnType.values) t: typeLabel(t)},
-              value: column.type,
-              onChanged: (t) => setState(() => column.type = t),
+              value: type,
+              onChanged: (t) => cubit.setType(index, t),
             ),
           ),
         ],

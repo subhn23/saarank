@@ -7,8 +7,10 @@ environment:
   sdk: ^3.13.1
 
 dependencies:
+  equatable: ^3.0.0
   flutter:
     sdk: flutter
+  flutter_bloc: ^9.1.2
   sqlite3: ^3.9.4
   sutra_ui:
     git:
