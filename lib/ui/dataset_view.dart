@@ -14,10 +14,16 @@ enum _View { dashboard, rows }
 
 /// The dashboard of a dataset, or its rows.
 class DatasetView extends StatefulWidget {
-  const DatasetView({super.key, required this.dataset, required this.onDelete});
+  const DatasetView({
+    super.key,
+    required this.dataset,
+    required this.onDelete,
+    required this.onUpdate,
+  });
 
   final Dataset dataset;
   final VoidCallback onDelete;
+  final VoidCallback onUpdate;
 
   @override
   State<DatasetView> createState() => _DatasetViewState();
@@ -71,6 +77,11 @@ class _DatasetViewState extends State<DatasetView> {
                 ),
                 const Spacer(),
                 SuIconButton(
+                  icon: LucideIcons.refreshCw,
+                  semanticLabel: 'Update from a newer file',
+                  onPressed: widget.onUpdate,
+                ),
+                SuIconButton(
                   icon: LucideIcons.trash2,
                   semanticLabel: 'Delete dataset',
                   onPressed: widget.onDelete,
@@ -97,7 +108,17 @@ class _DatasetViewState extends State<DatasetView> {
             child: IndexedStack(
               index: _view.index,
               sizing: StackFit.expand,
-              children: const [DashboardView(), RowsView()],
+              children: [
+                const DashboardView(),
+                Builder(
+                  builder: (context) => RowsView(
+                    onChanged: () {
+                      context.read<DashboardCubit>().recalculate();
+                      context.read<AskCubit>().forget();
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ],

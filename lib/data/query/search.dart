@@ -53,9 +53,12 @@ class RowQuery extends Equatable {
 }
 
 class RowPage {
-  const RowPage(this.rows, this.matched);
+  const RowPage(this.rows, this.matched, [this.ids = const []]);
 
   final List<List<Object?>> rows;
+
+  /// The stored row number of each of [rows].
+  final List<int> ids;
 
   /// How many rows match in all.
   final int matched;
@@ -133,15 +136,19 @@ RowPage searchRows(
     args.addAll(value);
   }
 
+  RowPage page(String ending, List<Object?> args, int matched) {
+    final found = db.select('SELECT rowid, * FROM $table $ending', args);
+    return RowPage(
+      [for (final r in found) r.values.sublist(1)],
+      matched,
+      [for (final r in found) r.columnAt(0) as int],
+    );
+  }
+
   if (where.isEmpty) {
     final all =
         db.select('SELECT count(*) FROM $table').first.columnAt(0) as int;
-    return RowPage([
-      for (final r in db.select(
-        'SELECT * FROM $table LIMIT $limit OFFSET $offset',
-      ))
-        r.values,
-    ], all);
+    return page('LIMIT $limit OFFSET $offset', const [], all);
   }
   // Read the table once: the matching ids give both the count and the page.
   final ids = [
@@ -151,11 +158,8 @@ RowPage searchRows(
     ))
       r.columnAt(0) as int,
   ];
-  final page = ids.skip(offset).take(limit).join(', ');
-  return RowPage([
-    for (final r in db.select('SELECT * FROM $table WHERE rowid IN ($page)'))
-      r.values,
-  ], ids.length);
+  final shown = ids.skip(offset).take(limit).join(', ');
+  return page('WHERE rowid IN ($shown)', const [], ids.length);
 }
 
 /// Values of one column to choose from, narrowed by [find]. A blank cell is ''.

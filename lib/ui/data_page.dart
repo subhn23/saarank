@@ -8,6 +8,7 @@ import '../state/datasets_cubit.dart';
 import 'common.dart';
 import 'dataset_view.dart';
 import 'import_screen.dart';
+import 'update_screen.dart';
 
 /// Imported files. Two panes on wide screens, one at a time on phones.
 class DataPage extends StatefulWidget {
@@ -33,6 +34,36 @@ class _DataPageState extends State<DataPage> {
             store: datasets.store,
             path: file.path,
             fileName: file.name,
+          ),
+        ),
+      );
+      if (!datasets.isClosed) datasets.reload();
+    } catch (_) {
+      if (mounted) {
+        showSuToast(
+          context,
+          'Could not open that file.',
+          status: SuStatus.error,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
+  }
+
+  Future<void> _update(Dataset dataset) async {
+    final datasets = context.read<DatasetsCubit>();
+    if (_picking) return;
+    setState(() => _picking = true);
+    try {
+      final file = await pickFile();
+      if (file == null || !mounted) return;
+      await Navigator.of(context).push(
+        PageRouteBuilder<void>(
+          pageBuilder: (_, _, _) => UpdateScreen(
+            file: file.path,
+            fileName: file.name,
+            dbPath: dataset.path,
           ),
         ),
       );
@@ -102,9 +133,10 @@ class _DataPageState extends State<DataPage> {
                   TopBar(title: open.name, onBack: cubit.closeDataset),
                   Expanded(
                     child: DatasetView(
-                      key: ValueKey(open.path),
+                      key: ValueKey((open.path, cubit.state.revision)),
                       dataset: open,
                       onDelete: () => _delete(open),
+                      onUpdate: () => _update(open),
                     ),
                   ),
                 ],

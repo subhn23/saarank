@@ -103,6 +103,13 @@ class DashboardCubit extends Cubit<DashboardState> {
     await _fill();
   }
 
+  /// Calculates every chart again, after the rows have changed.
+  Future<void> recalculate() async {
+    if (state.tiles == null) return;
+    emit(DashboardState([for (final s in _specs) Tile(s)]));
+    await _fill();
+  }
+
   Future<void> add(ChartSpec spec) => _replace([...state.tiles!, Tile(spec)]);
 
   Future<void> update(int index, ChartSpec spec) =>

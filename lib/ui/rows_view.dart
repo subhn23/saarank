@@ -8,12 +8,17 @@ import 'package:sutra_ui/sutra_ui.dart';
 import '../data/query/search.dart';
 import '../state/rows_cubit.dart';
 import 'chart/format.dart';
+import 'edit_row_screen.dart';
 import 'labels.dart';
 import 'pick_dialogs.dart';
+import 'row_table.dart';
 
 /// Search, filters and pages over the rows of a dataset.
 class RowsView extends StatefulWidget {
-  const RowsView({super.key});
+  const RowsView({super.key, required this.onChanged});
+
+  /// A row was edited, so anything worked out from the rows is out of date.
+  final VoidCallback onChanged;
 
   @override
   State<RowsView> createState() => _RowsViewState();
@@ -77,6 +82,22 @@ class _RowsViewState extends State<RowsView> {
   Future<void> _save() async {
     final name = await askName(context, 'Save view');
     if (name != null && mounted) _cubit.saveView(name);
+  }
+
+  Future<void> _edit(RowPage page, int i) async {
+    final cubit = _cubit;
+    final saved = await Navigator.of(context).push<bool>(
+      PageRouteBuilder(
+        pageBuilder: (_, _, _) => EditRowScreen(
+          dataset: cubit.dataset,
+          rowId: page.ids[i],
+          values: page.rows[i],
+        ),
+      ),
+    );
+    if (saved != true || !mounted) return;
+    widget.onChanged();
+    await cubit.refresh();
   }
 
   void _open(RowQuery view) {
@@ -183,7 +204,8 @@ class _RowsViewState extends State<RowsView> {
               scrollDirection: Axis.horizontal,
               child: SizedBox(
                 width: columns.length * 148,
-                child: SuDataTable(
+                child: RowTable(
+                  onTap: (i) => _edit(page, i),
                   columns: [
                     for (final (name, type) in columns)
                       '$name\n${typeLabel(type)}',

@@ -69,6 +69,17 @@ void main() {
     await settle();
     expect(find.textContaining('of 300'), findsOneWidget);
     await shoot('rows');
+
+    // Edit the first row, and see it in the table and the dashboard.
+    await t.tap(find.text('2026-01-05').first);
+    await settle();
+    await t.enterText(find.byType(EditableText).last, '10100');
+    await t.tap(find.text('Save'));
+    await settle();
+    expect(find.text('10100'), findsOneWidget);
+    await t.tap(find.text('Dashboard'));
+    await settle();
+    expect(find.text('84,850'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     dir.deleteSync(recursive: true);
   });

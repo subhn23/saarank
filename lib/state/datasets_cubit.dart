@@ -8,7 +8,11 @@ class DatasetsState extends Equatable {
     this.datasets = const [],
     this.query = '',
     this.openPath,
+    this.revision = 0,
   });
+
+  /// Bumped when a dataset's contents change, so that views of it reload.
+  final int revision;
 
   final List<Dataset> datasets;
   final String query;
@@ -26,6 +30,7 @@ class DatasetsState extends Equatable {
     [for (final d in datasets) d.path],
     query,
     openPath,
+    revision,
   ];
 }
 
@@ -43,6 +48,7 @@ class DatasetsCubit extends Cubit<DatasetsState> {
       datasets: reload ? store.list() : state.datasets,
       query: query ?? state.query,
       openPath: openPath == null ? state.openPath : openPath(),
+      revision: reload ? state.revision + 1 : state.revision,
     ),
   );
 

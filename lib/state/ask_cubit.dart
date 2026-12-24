@@ -127,6 +127,12 @@ class AskCubit extends Cubit<AskState> {
     );
   }
 
+  /// The rows changed: drop the answer and the values read from them.
+  void forget() {
+    _interpreter = null;
+    clear();
+  }
+
   void clear() {
     _latest++;
     emit(const AskState());

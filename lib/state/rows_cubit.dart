@@ -103,6 +103,9 @@ class RowsCubit extends Cubit<RowsState> {
 
   Future<void> showPage(int offset) => _show(state.query, offset);
 
+  /// Reads the current page again, after a row has changed.
+  Future<void> refresh() => _show(state.query, state.offset);
+
   Future<void> filter(String column, List<String> values) {
     final filters = {...state.query.filters};
     values.isEmpty ? filters.remove(column) : filters[column] = values;

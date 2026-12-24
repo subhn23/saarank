@@ -17,12 +17,12 @@ DataGhar itself is not changed. Built in this order.
 - [x] `.xls` and `.xlsm` files
 
 ## 3. Editing and updating
-- [ ] Edit a row; values are checked against the column type; key is fixed
-- [ ] History of every added row and changed cell, with old values
-- [ ] Update from a newer file: match rows by key, change cells, add rows and
+- [x] Edit a row; values are checked against the column type; key is fixed
+- [x] History of every added row and changed cell, with old values
+- [x] Update from a newer file: match rows by key, change cells, add rows and
       columns, keep rows missing from the file
-- [ ] Choose per cell when the file would overwrite an in-app edit
-- [ ] Summary of what an update did
+- [x] Choose per cell when the file would overwrite an in-app edit
+- [x] Summary of what an update did
 
 ## 4. Linked sheets
 - [ ] Show and search another sheet's columns, matched on the key
