@@ -29,10 +29,10 @@ Live data connectors, collaboration, free-form report canvas, "why" questions, v
 
 | Need | Choice | Note |
 |---|---|---|
-| UI | Flutter, `minSdk 29` | |
+| UI | Flutter, `minSdk 29`, `sutra_ui` | Same look as Kavach |
 | Storage and queries | SQLite (`sqlite3` / `drift`) | Revisit DuckDB only if benchmarks fail |
 | Charts | `fl_chart` | |
-| CSV / Excel | `csv`, `excel` | Verify memory use on large `.xlsx` early |
+| CSV / Excel | Own streaming readers | Keeps memory low on large files |
 | PDF | `pdf` | Hindi text shaping must be verified early; fallback is to embed rendered images |
 | AI (later) | llama.cpp or LiteRT-LM behind an interface | Decided by benchmark |
 
@@ -139,6 +139,4 @@ Import and queries run off the UI thread and stream rows.
 | Model too slow | The app is complete without it |
 
 ## Open items
-- Check the name on GitHub, Play Store, F-Droid and the trademark register before publishing.
-- Confirm the licence and GitHub account or organisation.
-- Confirm you have the right to publish this if it uses employer time or equipment.
+- Check the name on GitHub, Play Store, F-Droid and the trademark register before the first release.

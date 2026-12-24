@@ -112,6 +112,8 @@ Object? convertValue(String raw, ColumnType type, DateOrder order) {
 
 /// Watches every value of one column and decides its type.
 class ColumnProfiler {
+  static const _giveUp = 1000;
+
   var values = 0;
   var _notInteger = 0, _notDecimal = 0, _notDayFirst = 0, _notMonthFirst = 0;
   final samples = <String>[];
@@ -121,8 +123,16 @@ class ColumnProfiler {
     if (v == null) return;
     values++;
     if (samples.length < 3 && !samples.contains(v)) samples.add(v);
-    if (parseInteger(v) == null) _notInteger++;
-    if (parseDecimal(v) == null) _notDecimal++;
+    final number = _parseNumber(v);
+    if (number is! int) _notInteger++;
+    if (number == null) _notDecimal++;
+    // A column that has already failed to be a date in both orders many times
+    // is text or numbers: stop paying for the date patterns.
+    if (_notDayFirst > _giveUp && _notMonthFirst > _giveUp) {
+      _notDayFirst++;
+      _notMonthFirst++;
+      return;
+    }
     if (parseDate(v, DateOrder.dayFirst) == null) _notDayFirst++;
     if (parseDate(v, DateOrder.monthFirst) == null) _notMonthFirst++;
   }

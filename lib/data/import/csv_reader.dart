@@ -116,11 +116,6 @@ Future<TextEncoding> detectEncoding(File file) async {
       .openRead(0, 4)
       .fold<List<int>>([], (a, b) => a..addAll(b));
   if (head.length >= 2) {
-    if (head[0] == 0x50 && head[1] == 0x4B) {
-      throw const FormatException(
-        'This looks like an Excel or zip file. Save it as CSV and try again.',
-      );
-    }
     if (head[0] == 0xFF && head[1] == 0xFE) return TextEncoding.utf16le;
     if (head[0] == 0xFE && head[1] == 0xFF) return TextEncoding.utf16be;
   }

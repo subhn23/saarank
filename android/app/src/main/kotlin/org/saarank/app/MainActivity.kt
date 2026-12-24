@@ -33,7 +33,7 @@ class MainActivity : FlutterActivity() {
         pending = result
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("*/*") // CSV files are labelled inconsistently.
+            .setType("*/*") // Providers label files inconsistently.
         startActivityForResult(intent, PICK)
     }
 
@@ -49,7 +49,7 @@ class MainActivity : FlutterActivity() {
         }
         thread {
             try {
-                val copy = File(cacheDir, "import.csv")
+                val copy = File(cacheDir, "import.dat")
                 contentResolver.openInputStream(uri)!!.use { input ->
                     copy.outputStream().use { input.copyTo(it) }
                 }

@@ -1,12 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:sutra_ui/sutra_ui.dart';
 
 import '../data/dataset_store.dart';
 import '../data/import/background.dart';
 import '../data/import/importer.dart';
 import '../data/profile/column_type.dart';
+import 'common.dart';
 import 'labels.dart';
 
-/// Reads the file, lets the user correct column types, then imports it.
+final _isoStart = RegExp(r'^\d{4}-');
+
+/// Reads the file, lets the user choose a sheet and correct column types, then
+/// imports it.
 class ImportScreen extends StatefulWidget {
   const ImportScreen({
     super.key,
@@ -24,9 +29,11 @@ class ImportScreen extends StatefulWidget {
 }
 
 class _ImportScreenState extends State<ImportScreen> {
-  CsvAnalysis? _analysis;
+  Analysis? _analysis;
+  List<String> _sheets = const [];
+  var _sheet = 0;
   String? _error;
-  String? _busy = 'Reading';
+  String? _busy;
   var _rows = 0;
   void Function()? _cancel;
   var _closed = false;
@@ -34,12 +41,7 @@ class _ImportScreenState extends State<ImportScreen> {
   @override
   void initState() {
     super.initState();
-    _run(() async {
-      final task = await analyzeInBackground(widget.path, _progress);
-      _track(task.cancel);
-      final analysis = await task.result;
-      if (mounted) setState(() => _analysis = analysis);
-    });
+    _analyze();
   }
 
   @override
@@ -57,7 +59,12 @@ class _ImportScreenState extends State<ImportScreen> {
     if (mounted) setState(() => _rows = rows);
   }
 
-  Future<void> _run(Future<void> Function() work) async {
+  Future<void> _run(String label, Future<void> Function() work) async {
+    setState(() {
+      _busy = label;
+      _error = null;
+      _rows = 0;
+    });
     try {
       await work();
     } catch (e) {
@@ -68,105 +75,170 @@ class _ImportScreenState extends State<ImportScreen> {
     }
   }
 
-  void _import() {
-    setState(() {
-      _busy = 'Importing';
-      _rows = 0;
-    });
-    _run(() async {
-      final task = await importInBackground(
-        widget.path,
-        _analysis!,
-        widget.store.newPath(),
-        widget.fileName,
-        _progress,
-      );
-      _track(task.cancel);
-      if (await task.result == true && mounted) Navigator.pop(context);
-    });
-  }
+  void _analyze() => _run('Reading', () async {
+    _analysis = null;
+    final task = await analyzeInBackground(
+      widget.path,
+      _progress,
+      sheet: _sheet,
+    );
+    _track(task.cancel);
+    final analysis = await task.result;
+    if (analysis == null) return;
+    _analysis = analysis;
+    _sheets = analysis.sheets;
+  });
+
+  void _import() => _run('Importing', () async {
+    final sheetName = _sheets.length > 1 ? ' – ${_sheets[_sheet]}' : '';
+    final task = await importInBackground(
+      widget.path,
+      _analysis!,
+      widget.store.newPath(),
+      '${widget.fileName}$sheetName',
+      _progress,
+    );
+    _track(task.cancel);
+    if (await task.result == true && mounted) Navigator.of(context).pop();
+  });
 
   @override
   Widget build(BuildContext context) {
+    final c = SuTheme.of(context);
     final analysis = _analysis;
-    final Widget body;
-    if (_error != null) {
-      body = Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(_error!, textAlign: TextAlign.center),
-        ),
-      );
-    } else if (_busy != null || analysis == null) {
-      body = Center(
+    return HindiFallback(
+      child: SafeArea(
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            CircularProgressIndicator(
-              value: analysis == null ? null : _rows / analysis.rows,
+            TopBar(
+              title: widget.fileName,
+              onBack: () => Navigator.of(context).pop(),
             ),
-            const SizedBox(height: 16),
-            Text('${_busy ?? 'Reading'}… $_rows rows'),
-            const SizedBox(height: 16),
-            OutlinedButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
+            if (_sheets.length > 1 && _busy != 'Importing')
+              Padding(
+                padding: const EdgeInsets.all(SuSpace.s4),
+                child: SuDropdown<int>(
+                  label: 'Sheet',
+                  options: _sheets.asMap(),
+                  value: _sheet,
+                  onChanged: (i) {
+                    if (i == _sheet || _busy != null) return;
+                    _sheet = i;
+                    _analyze();
+                  },
+                ),
+              ),
+            Expanded(
+              child: _busy != null
+                  ? _working(c, analysis)
+                  : _error != null
+                  ? SuEmptyState(
+                      kind: SuEmptyKind.error,
+                      title: 'Could not import',
+                      message: _error,
+                    )
+                  : analysis == null
+                  ? const SizedBox.shrink()
+                  : _columns(c, analysis),
             ),
+            if (analysis != null && _busy == null && _error == null)
+              Padding(
+                padding: const EdgeInsets.all(SuSpace.s4),
+                child: SuButton(
+                  label: 'Import',
+                  icon: LucideIcons.check,
+                  onPressed: _import,
+                ),
+              ),
           ],
         ),
-      );
-    } else {
-      body = ListView.builder(
-        padding: const EdgeInsets.only(bottom: 88),
-        itemCount: analysis.columns.length + 1,
-        itemBuilder: (context, i) {
-          if (i == 0) {
-            return ListTile(
-              title: Text(
-                '${analysis.rows} rows, ${analysis.columns.length} columns',
-              ),
-              subtitle: const Text('Check the column types, then import.'),
-            );
-          }
-          return _column(analysis.columns[i - 1]);
-        },
-      );
-    }
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.fileName)),
-      body: body,
-      floatingActionButton: analysis != null && _busy == null && _error == null
-          ? FloatingActionButton.extended(
-              onPressed: _import,
-              icon: const Icon(Icons.check),
-              label: const Text('Import'),
-            )
-          : null,
+      ),
     );
   }
 
-  Widget _column(ColumnInfo c) {
-    final blank = c.misfits[c.type] ?? 0;
-    return ListTile(
-      title: Text(c.name),
-      subtitle: Text(
-        [
-          '${roleLabel(c.role)} · e.g. ${c.samples.join(', ')}',
-          if (c.type == ColumnType.date)
-            c.dateOrder == DateOrder.dayFirst
-                ? 'Short dates read as day/month/year'
-                : 'Short dates read as month/day/year',
-          if (blank > 0) '$blank values do not fit and will be blank',
-        ].join('\n'),
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
+  Widget _working(SuColors c, Analysis? analysis) => Center(
+    child: Padding(
+      padding: const EdgeInsets.all(SuSpace.s6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (analysis == null)
+            const SuSpinner(size: 40)
+          else
+            SuProgressBar(value: _rows / analysis.rows),
+          const SizedBox(height: SuSpace.s4),
+          Text('$_busy… $_rows rows', style: SuType.subtle(c)),
+          const SizedBox(height: SuSpace.s4),
+          SuButton(
+            label: 'Cancel',
+            kind: SuButtonKind.tertiary,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
       ),
-      trailing: DropdownButton<ColumnType>(
-        value: c.type,
-        onChanged: (t) => setState(() => c.type = t!),
-        items: [
-          for (final t in ColumnType.values)
-            DropdownMenuItem(value: t, child: Text(typeLabel(t))),
+    ),
+  );
+
+  Widget _columns(SuColors c, Analysis a) => ListView.builder(
+    itemCount: a.columns.length + 1,
+    itemBuilder: (context, i) {
+      if (i == 0) {
+        final skipped = a.skippedRows;
+        return Padding(
+          padding: const EdgeInsets.all(SuSpace.s4),
+          child: Text(
+            '${a.rows} rows, ${a.columns.length} columns. '
+            'Check the column types, then import.'
+            '${skipped > 0 ? ' Skipped $skipped title row(s) above the header.' : ''}',
+            style: SuType.subtle(c),
+          ),
+        );
+      }
+      return _column(c, a.columns[i - 1]);
+    },
+  );
+
+  Widget _column(SuColors c, ColumnInfo column) {
+    final blank = column.misfits[column.type] ?? 0;
+    return Container(
+      padding: const EdgeInsets.all(SuSpace.s4),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: c.border)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(column.name, style: SuType.body(c)),
+                Text(
+                  [
+                    '${roleLabel(column.role)} · e.g. ${column.samples.join(', ')}',
+                    if (column.type == ColumnType.date &&
+                        !column.samples.every(_isoStart.hasMatch))
+                      column.dateOrder == DateOrder.dayFirst
+                          ? 'Short dates read as day/month/year'
+                          : 'Short dates read as month/day/year',
+                    if (blank > 0) '$blank values do not fit and will be blank',
+                  ].join('\n'),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: SuType.subtle(c),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: SuSpace.s4),
+          SizedBox(
+            width: 164,
+            child: SuDropdown<ColumnType>(
+              options: {for (final t in ColumnType.values) t: typeLabel(t)},
+              value: column.type,
+              onChanged: (t) => setState(() => column.type = t),
+            ),
+          ),
         ],
       ),
     );

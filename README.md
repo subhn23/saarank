@@ -5,8 +5,11 @@
 An open-source Android app that will turn CSV and Excel files into dashboards on the
 phone, with questions in English, Hindi and mixed Hindi-English. No server, no network.
 
-**Status:** CSV import and column detection work. Charts are not built yet. Excel files are
-not supported yet. See [PLAN.md](PLAN.md).
+**Status:** early development. CSV and Excel (.xlsx) import with column type detection
+works. Charts and typed questions are not built yet. See [PLAN.md](PLAN.md).
+
+**Look:** built on [`sutra_ui`](https://github.com/subhn23/sutra_ui), like
+[Kavach](https://github.com/subhn23/kavach). Fonts are IBM Plex (SIL OFL), icons Lucide (ISC).
 
 ## Build
 

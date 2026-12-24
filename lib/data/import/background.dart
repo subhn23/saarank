@@ -60,14 +60,18 @@ Future<void> _run<T>((SendPort, Future<T> Function(Progress)) args) async {
 }
 
 // These are top-level so their closures capture only what can cross isolates.
-Future<BackgroundTask<CsvAnalysis>> analyzeInBackground(
+Future<BackgroundTask<Analysis>> analyzeInBackground(
   String path,
-  Progress onProgress,
-) => _start((p) => analyzeCsv(File(path), onProgress: p), onProgress, () {});
+  Progress onProgress, {
+  int sheet = 0,
+}) => _start(_analyzeWork(path, sheet), onProgress, () {});
+
+Future<Analysis> Function(Progress) _analyzeWork(String path, int sheet) =>
+    (p) => analyzeFile(File(path), sheet: sheet, onProgress: p);
 
 Future<BackgroundTask<bool>> importInBackground(
   String path,
-  CsvAnalysis analysis,
+  Analysis analysis,
   String dbPath,
   String name,
   Progress onProgress,
@@ -78,10 +82,10 @@ Future<BackgroundTask<bool>> importInBackground(
 
 Future<bool> Function(Progress) _importWork(
   String path,
-  CsvAnalysis analysis,
+  Analysis analysis,
   String dbPath,
   String name,
 ) => (p) async {
-  await importCsv(File(path), analysis, dbPath, name, onProgress: p);
+  await importTable(File(path), analysis, dbPath, name, onProgress: p);
   return true;
 };

@@ -86,7 +86,7 @@ void main() {
         '03/04/2026,North\n',
       ),
     ]);
-    final analysis = await analyzeCsv(file);
+    final analysis = await analyzeFile(file);
     expect(analysis.columns.map((c) => c.name), [
       'तारीख', 'क्षेत्र', 'sales', 'sales (2)', 'pin', //
     ]);
@@ -98,7 +98,7 @@ void main() {
       ColumnType.text,
     ]);
     final store = DatasetStore(dir);
-    await importCsv(file, analysis, store.newPath(), 'sales.csv');
+    await importTable(file, analysis, store.newPath(), 'sales.csv');
     final data = store.list().single;
     expect(data.rows, 3);
     expect(data.preview(), [
@@ -114,16 +114,17 @@ void main() {
       0xFE,
       for (final c in 'नाम\tn\nअ\t1\n'.codeUnits) ...[c & 255, c >> 8],
     ];
-    var a = await analyzeCsv(write(utf16));
+    var a = await analyzeFile(write(utf16));
     expect(a.columns.first.name, 'नाम');
-    expect(a.delimiter, '\t');
-    a = await analyzeCsv(write(latin1.encode('café,n\nx,1\n')));
+    expect((a.source as CsvSource).delimiter, '\t');
+    a = await analyzeFile(write(latin1.encode('café,n\nx,1\n')));
     expect(a.columns.first.name, 'café');
   });
 
-  test('rejects Excel files and header-only files', () {
-    expect(analyzeCsv(write([0x50, 0x4B, 3, 4])), throwsFormatException);
-    expect(analyzeCsv(write(utf8.encode('a,b\n'))), throwsFormatException);
+  test('rejects damaged, old Excel and header-only files', () {
+    expect(analyzeFile(write([0xD0, 0xCF, 0x11, 0xE0])), throwsFormatException);
+    expect(analyzeFile(write([0x50, 0x4B, 3, 4])), throwsFormatException);
+    expect(analyzeFile(write(utf8.encode('a,b\n'))), throwsFormatException);
   });
 
   test('background import works, and cancel leaves nothing behind', () async {
