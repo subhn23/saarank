@@ -65,7 +65,7 @@ class ChartView extends StatelessWidget {
           ChartKind.scorecard => _scorecard(c),
           ChartKind.bar => _Bars(rows: data.rows.take(shown).toList()),
           ChartKind.line => _Line(data: data),
-          ChartKind.pie => _Pie(data: data),
+          ChartKind.pie => _Pie(data: data, limited: spec.limit != null),
           ChartKind.table => _table(),
         },
         if (note != null && spec.kind != ChartKind.pie)
@@ -324,8 +324,11 @@ class _LinePainter extends CustomPainter {
 
 /// A ring of the top groups, with everything else as "Other".
 class _Pie extends StatelessWidget {
-  const _Pie({required this.data});
+  const _Pie({required this.data, required this.limited});
   final ChartData data;
+
+  /// Only the asked-for groups are wanted ("top 3").
+  final bool limited;
 
   @override
   Widget build(BuildContext context) {
@@ -342,7 +345,7 @@ class _Pie extends StatelessWidget {
     // Shares of a whole make no sense with negative values or partial totals.
     if (slices.any((s) => s.$2 < 0) ||
         total <= 0 ||
-        (data.groups > data.rows.length && rest == null)) {
+        (!limited && data.groups > data.rows.length && rest == null)) {
       return const SuEmptyState(
         kind: SuEmptyKind.noResults,
         title: 'A pie chart cannot show this',

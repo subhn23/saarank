@@ -180,6 +180,8 @@ class ChartCubit extends Cubit<ChartState> {
       measures: measures ?? state.spec.measures,
       dimension: dimension == null ? state.spec.dimension : dimension(),
       filters: filters ?? state.spec.filters,
+      limit: state.spec.limit,
+      ascending: state.spec.ascending,
     ),
     filterValues ?? state.filterValues,
   );

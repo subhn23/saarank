@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:sutra_ui/sutra_ui.dart';
 
 import '../data/dataset_store.dart';
+import '../state/ask_cubit.dart';
 import '../state/dashboard_cubit.dart';
 import '../state/datasets_cubit.dart';
 import 'dashboard_view.dart';
@@ -27,11 +28,16 @@ class _DatasetViewState extends State<DatasetView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => DashboardCubit(
-        store: context.read<DatasetsCubit>().store,
-        dataset: widget.dataset,
-      ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => DashboardCubit(
+            store: context.read<DatasetsCubit>().store,
+            dataset: widget.dataset,
+          ),
+        ),
+        BlocProvider(create: (_) => AskCubit(widget.dataset)),
+      ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

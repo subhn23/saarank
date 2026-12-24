@@ -6,6 +6,7 @@ import '../core/chart_spec.dart';
 import '../state/dashboard_cubit.dart';
 import 'chart/chart_editor.dart';
 import 'chart/chart_labels.dart';
+import 'ask_panel.dart';
 import 'chart/chart_view.dart';
 
 /// Scorecards pair up; other charts take a full row on a phone and half on
@@ -64,6 +65,8 @@ class DashboardView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const AskPanel(),
+                const SizedBox(height: SuSpace.s4),
                 LayoutBuilder(
                   builder: (context, box) {
                     const gap = SuSpace.s3;

@@ -28,6 +28,10 @@ String chartTitle(ChartSpec spec) {
       : ' by ${d.grain!.name}';
   return [
     '${measureLabel(spec.measures.first)}$by',
+    if (spec.limit != null)
+      '${spec.ascending ? 'bottom' : 'top'} ${spec.limit}'
+    else if (spec.ascending)
+      'lowest first',
     for (final f in spec.filters)
       switch (f) {
         EqualsFilter() => '${f.value}',

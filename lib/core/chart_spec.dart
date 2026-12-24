@@ -90,6 +90,8 @@ class ChartSpec extends Equatable {
     required this.measures,
     this.dimension,
     this.filters = const [],
+    this.limit,
+    this.ascending = false,
   });
 
   factory ChartSpec.fromJson(Map<String, Object?> json) {
@@ -118,6 +120,8 @@ class ChartSpec extends Equatable {
         for (final f in (json['filters'] as List).cast<Map<String, Object?>>())
           Filter.fromJson(f),
       ],
+      limit: json['limit'] as int?,
+      ascending: json['ascending'] == true,
     );
   }
 
@@ -126,14 +130,29 @@ class ChartSpec extends Equatable {
   final Dimension? dimension;
   final List<Filter> filters;
 
+  /// Keep only this many groups ("top 5"); null keeps the usual number.
+  final int? limit;
+
+  /// Smallest first, for "lowest" questions.
+  final bool ascending;
+
   Map<String, Object?> toJson() => {
     'version': 1,
     'chart': kind.name,
     'measures': [for (final m in measures) m.toJson()],
     'dimension': dimension?.toJson(),
     'filters': [for (final f in filters) f.toJson()],
+    'limit': ?limit,
+    if (ascending) 'ascending': true,
   };
 
   @override
-  List<Object?> get props => [kind, measures, dimension, filters];
+  List<Object?> get props => [
+    kind,
+    measures,
+    dimension,
+    filters,
+    limit,
+    ascending,
+  ];
 }

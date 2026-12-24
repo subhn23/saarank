@@ -149,8 +149,10 @@ ChartData runChart(
   // A line runs through time (or its own order); the others rank by value.
   // When a line is too long, keep its latest points.
   final line = spec.kind == ChartKind.line;
-  final order = line ? 'g DESC' : 'v0 DESC, g';
-  final limit = groupLimits[spec.kind]!;
+  final order = line ? 'g DESC' : 'v0 ${spec.ascending ? 'ASC' : 'DESC'}, g';
+  final most = groupLimits[spec.kind]!;
+  final asked = spec.limit;
+  final limit = asked == null || asked < 1 || asked > most ? most : asked;
   var rows = [
     for (final r in db.select('$grouped ORDER BY $order LIMIT $limit', args))
       ChartRow('${r.columnAt(0) ?? '(blank)'}', [
@@ -163,7 +165,8 @@ ChartData runChart(
       spec.measures.first.agg == Agg.sum ||
       spec.measures.first.agg == Agg.count;
   num? other;
-  if (adds && !line && groups > rows.length) {
+  // "Top 5" asks for those alone; no "Other" total.
+  if (adds && !line && asked == null && groups > rows.length) {
     final shown = rows.fold<num>(0, (a, r) => a + (r.values.first ?? 0));
     other = (summary.columnAt(1) as num) - shown;
   }
@@ -183,6 +186,13 @@ ChartData runChartFile(
     db.close();
   }
 }
+
+/// The values of every text column, for matching words in a question.
+Map<String, List<Object>> textValues(String path, List<Field> columns) => {
+  for (var i = 0; i < columns.length; i++)
+    if (columns[i].$2 == ColumnType.text)
+      columns[i].$1: distinctValues(path, i, limit: 1000),
+};
 
 /// Values offered when filtering on a column.
 List<Object> distinctValues(String path, int column, {int limit = 100}) {

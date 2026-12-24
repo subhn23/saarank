@@ -10,7 +10,15 @@ import 'chart_panel.dart';
 
 /// Full-screen chart builder. Pops with the chart to keep, or null.
 class ChartEditor extends StatelessWidget {
-  const ChartEditor({super.key, required this.dataset, this.initial});
+  const ChartEditor({
+    super.key,
+    required this.dataset,
+    this.initial,
+    this.adding = false,
+  });
+
+  /// The chart is new, even if it starts from [initial].
+  final bool adding;
 
   final Dataset dataset;
   final ChartSpec? initial;
@@ -25,14 +33,16 @@ class ChartEditor extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TopBar(
-                title: initial == null ? 'Add chart' : 'Edit chart',
+                title: initial == null || adding ? 'Add chart' : 'Edit chart',
                 onBack: () => Navigator.of(context).pop(),
               ),
               const Expanded(child: ChartPanel()),
               Padding(
                 padding: const EdgeInsets.all(SuSpace.s4),
                 child: SuButton(
-                  label: initial == null ? 'Add to dashboard' : 'Save',
+                  label: initial == null || adding
+                      ? 'Add to dashboard'
+                      : 'Save',
                   icon: LucideIcons.check,
                   onPressed: state.data == null
                       ? null

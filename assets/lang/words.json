@@ -1,0 +1,67 @@
+{
+  "ignore": [
+    "a", "an", "the", "of", "for", "by", "in", "on", "to", "and", "with", "per", "each", "wise",
+    "show", "me", "give", "get", "tell", "what", "which", "is", "are", "was", "were", "please",
+    "chart", "graph", "data", "my", "our", "all", "value", "amount of", "how", "did", "do", "we",
+    "has", "have", "had", "much", "sold", "doing",
+    "किस", "कौन", "हर", "आए", "आये", "kis", "kaun", "aaye", "aaya", "aya",
+    "का", "की", "के", "को", "में", "से", "पर", "और", "है", "हैं", "था", "थे", "थी", "हुई", "हुआ", "हुए",
+    "दिखाओ", "दिखाइए", "दिखाएँ", "बताओ", "बताइए", "मुझे", "क्या", "वार", "अनुसार", "हिसाब", "वाले", "वाला", "वाली",
+    "चार्ट", "ग्राफ", "रहा", "रही",
+    "ka", "ki", "ke", "ko", "mein", "me", "se", "par", "aur", "hai", "hain", "tha", "the", "thi", "hui", "hua", "hue",
+    "dikhao", "dikhaiye", "dikha", "do", "batao", "bataiye", "mujhe", "kya", "anusar", "hisab", "hisaab",
+    "wale", "wala", "wali", "vaar", "war", "raha", "rahi"
+  ],
+  "agg": {
+    "sum": ["total", "sum", "overall", "कुल", "जोड़", "योग", "kul", "kull", "jod",
+            "how much", "kitni", "kitna", "कितनी", "कितना"],
+    "avg": ["average", "avg", "mean", "औसत", "ausat", "aausat", "osat"],
+    "count": ["count", "how many", "number of", "kitne", "कितने", "संख्या", "गिनती", "sankhya", "ginti"],
+    "max": ["maximum", "max", "highest value", "largest", "अधिकतम", "adhiktam", "maximum value"],
+    "min": ["minimum", "min", "smallest", "न्यूनतम", "nyuntam"]
+  },
+  "rank": {
+    "top": ["top", "best", "most", "highest", "sabse zyada", "sabse jyada", "sabse adhik",
+            "सबसे ज़्यादा", "सबसे अधिक", "टॉप", "शीर्ष"],
+    "bottom": ["bottom", "worst", "least", "lowest", "sabse kam", "सबसे कम"]
+  },
+  "kind": {
+    "line": ["line", "trend", "over time", "रुझान", "ट्रेंड"],
+    "pie": ["pie", "share", "percentage", "distribution", "breakup", "पाई", "हिस्सा", "प्रतिशत", "hissa", "pratishat"],
+    "table": ["table", "list", "सूची", "तालिका", "suchi", "talika"],
+    "bar": ["bar", "बार"]
+  },
+  "period": {
+    "thisMonth": ["this month", "current month", "is mahine", "iss mahine", "is mahina", "इस महीने", "इस माह"],
+    "lastMonth": ["last month", "previous month", "pichle mahine", "pichhle mahine", "pichle mahina",
+                  "last mahine", "पिछले महीने", "पिछले माह", "गत माह"],
+    "thisYear": ["this year", "current year", "is saal", "iss saal", "इस साल", "इस वर्ष"],
+    "lastYear": ["last year", "previous year", "pichle saal", "pichhle saal", "last saal",
+                 "पिछले साल", "पिछले वर्ष", "गत वर्ष"]
+  },
+  "grain": {
+    "day": ["daily", "day wise", "by day", "per day", "har din", "roz", "हर दिन", "रोज़", "दिनवार", "din wise"],
+    "month": ["monthly", "month wise", "month by month", "महीने दर महीने", "by month", "per month", "har mahine", "mahine wise",
+              "हर महीने", "महीनेवार", "मासिक", "महीने"],
+    "quarter": ["quarterly", "quarter wise", "by quarter", "तिमाही", "timahi"],
+    "year": ["yearly", "year wise", "by year", "annual", "har saal", "saal wise", "हर साल", "सालाना", "वार्षिक"]
+  },
+  "concepts": [
+    ["sales", "sale", "revenue", "bikri", "bikree", "बिक्री", "सेल्स", "sales amt", "sales amount", "amount", "turnover"],
+    ["quantity", "qty", "units", "matra", "मात्रा"],
+    ["price", "rate", "daam", "kimat", "keemat", "कीमत", "दाम", "मूल्य"],
+    ["discount", "chhoot", "छूट"],
+    ["profit", "munafa", "मुनाफ़ा", "लाभ"],
+    ["cost", "expense", "kharcha", "lagat", "खर्च", "लागत"],
+    ["region", "zone", "area", "kshetra", "क्षेत्र", "इलाका", "ilaka"],
+    ["city", "shahar", "शहर"],
+    ["state", "rajya", "राज्य"],
+    ["product", "item", "products", "items", "saman", "उत्पाद", "सामान", "वस्तु"],
+    ["category", "categories", "shreni", "श्रेणी", "प्रकार"],
+    ["salesperson", "seller", "rep", "salesman", "vikreta", "विक्रेता"],
+    ["customer", "client", "grahak", "ग्राहक"],
+    ["status", "sthiti", "स्थिति"],
+    ["order", "orders", "ऑर्डर"],
+    ["date", "tarikh", "तारीख", "दिनांक"]
+  ]
+}
