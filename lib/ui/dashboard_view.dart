@@ -271,34 +271,37 @@ class DashboardView extends StatelessWidget {
                 measureLabel(spec.measures.first),
               ],
             ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              SuIconButton(
-                icon: LucideIcons.arrowUp,
-                semanticLabel: 'Move $title earlier',
-                onPressed: index == 0
-                    ? null
-                    : () => context.read<DashboardCubit>().move(index, -1),
+          Align(
+            alignment: Alignment.centerRight,
+            child: SuMenu(
+              items: [
+                SuMenuItem(
+                  label: 'Edit',
+                  onPressed: () => _edit(context, index),
+                ),
+                SuMenuItem(
+                  label: 'Move earlier',
+                  onPressed: index == 0
+                      ? null
+                      : () => context.read<DashboardCubit>().move(index, -1),
+                ),
+                SuMenuItem(
+                  label: 'Move later',
+                  onPressed: index == count - 1
+                      ? null
+                      : () => context.read<DashboardCubit>().move(index, 1),
+                ),
+                SuMenuItem(
+                  label: 'Remove',
+                  onPressed: () => _remove(context, index),
+                ),
+              ],
+              anchorBuilder: (_, toggle, _) => SuIconButton(
+                icon: LucideIcons.ellipsis,
+                semanticLabel: 'Options for $title',
+                onPressed: toggle,
               ),
-              SuIconButton(
-                icon: LucideIcons.arrowDown,
-                semanticLabel: 'Move $title later',
-                onPressed: index == count - 1
-                    ? null
-                    : () => context.read<DashboardCubit>().move(index, 1),
-              ),
-              SuIconButton(
-                icon: LucideIcons.pencil,
-                semanticLabel: 'Edit $title',
-                onPressed: () => _edit(context, index),
-              ),
-              SuIconButton(
-                icon: LucideIcons.x,
-                semanticLabel: 'Remove $title',
-                onPressed: () => _remove(context, index),
-              ),
-            ],
+            ),
           ),
         ],
       ),
