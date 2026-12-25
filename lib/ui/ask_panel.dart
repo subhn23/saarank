@@ -9,6 +9,7 @@ import '../state/dashboard_cubit.dart';
 import 'chart/chart_editor.dart';
 import 'chart/chart_labels.dart';
 import 'chart/chart_view.dart';
+import 'chart/summary_text.dart';
 
 /// A question box and the answer to it.
 class AskPanel extends StatefulWidget {
@@ -119,6 +120,7 @@ class _AskPanelState extends State<AskPanel> {
               measureLabel(spec.measures.first),
             ],
           ),
+        SummaryText(spec: spec, data: data),
         const SizedBox(height: SuSpace.s3),
         Wrap(
           spacing: SuSpace.s2,

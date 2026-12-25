@@ -43,6 +43,14 @@ class SettingsPage extends StatelessWidget {
                 onChanged: cubit.setAccent,
               ),
               const SizedBox(height: SuSpace.s6),
+              Text('Chart summaries', style: SuType.heading(c)),
+              const SizedBox(height: SuSpace.s3),
+              SuSegmented<String>(
+                options: const {'en': 'English', 'hi': 'हिन्दी'},
+                value: settings.hindiSummaries ? 'hi' : 'en',
+                onChanged: (v) => cubit.setHindiSummaries(v == 'hi'),
+              ),
+              const SizedBox(height: SuSpace.s6),
               Text('About', style: SuType.heading(c)),
               const SizedBox(height: SuSpace.s3),
               Row(

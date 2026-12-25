@@ -1,0 +1,601 @@
+bill_no,date,region,item,qty,amount,paid
+B00001,01-04-2025,South,Sugar,5,210,yes
+B00002,02-04-2025,East,Rice,18,1080,yes
+B00003,03-04-2025,West,Cooking oil,2,300,yes
+B00004,04-04-2025,South,Rice,14,840,yes
+B00005,05-04-2025,South,Wheat flour,3,135,yes
+B00006,06-04-2025,West,Cooking oil,4,600,yes
+B00007,07-04-2025,South,Cooking oil,19,2850,yes
+B00008,08-04-2025,West,Wheat flour,2,90,yes
+B00009,09-04-2025,East,चाय,5,1900,yes
+B00010,10-04-2025,West,Cooking oil,22,3300,yes
+B00011,11-04-2025,West,Cooking oil,19,2850,yes
+B00012,12-04-2025,East,Rice,18,1080,yes
+B00013,13-04-2025,South,Cooking oil,7,1050,no
+B00014,14-04-2025,South,Sugar,15,630,yes
+B00015,15-04-2025,West,Sugar,8,336,yes
+B00016,16-04-2025,North,Rice,19,1140,no
+B00017,17-04-2025,South,Sugar,24,1008,yes
+B00018,18-04-2025,East,Cooking oil,3,450,no
+B00019,19-04-2025,North,Wheat flour,25,1125,yes
+B00020,20-04-2025,East,चाय,14,5320,yes
+B00021,22-04-2025,North,Cooking oil,19,2850,yes
+B00022,23-04-2025,South,साबुन,12,420,no
+B00023,24-04-2025,North,Rice,3,180,no
+B00024,25-04-2025,East,साबुन,22,770,yes
+B00025,26-04-2025,North,साबुन,23,805,no
+B00026,27-04-2025,South,Sugar,23,966,yes
+B00027,28-04-2025,North,Rice,15,900,yes
+B00028,29-04-2025,South,Cooking oil,4,600,yes
+B00029,30-04-2025,North,Wheat flour,25,1125,yes
+B00030,01-05-2025,South,साबुन,8,280,no
+B00031,02-05-2025,West,चाय,3,1140,no
+B00032,03-05-2025,North,चाय,18,6840,yes
+B00033,04-05-2025,North,चाय,18,6840,no
+B00034,05-05-2025,South,Sugar,22,924,yes
+B00035,06-05-2025,West,Wheat flour,3,135,yes
+B00036,07-05-2025,West,Wheat flour,22,990,yes
+B00037,08-05-2025,West,चाय,19,7220,yes
+B00038,09-05-2025,West,Sugar,1,42,no
+B00039,10-05-2025,North,Cooking oil,12,1800,yes
+B00040,11-05-2025,East,साबुन,17,595,no
+B00041,13-05-2025,South,साबुन,18,630,no
+B00042,14-05-2025,East,चाय,13,4940,no
+B00043,15-05-2025,East,साबुन,13,455,yes
+B00044,16-05-2025,South,Rice,7,420,yes
+B00045,17-05-2025,East,Rice,11,660,yes
+B00046,18-05-2025,West,Rice,19,1140,yes
+B00047,19-05-2025,East,Sugar,20,840,yes
+B00048,20-05-2025,South,Wheat flour,20,900,yes
+B00049,21-05-2025,North,साबुन,9,315,yes
+B00050,22-05-2025,East,चाय,4,1520,no
+B00051,23-05-2025,South,चाय,16,6080,yes
+B00052,24-05-2025,East,Rice,5,300,yes
+B00053,25-05-2025,South,साबुन,9,315,yes
+B00054,26-05-2025,West,Cooking oil,1,150,yes
+B00055,27-05-2025,East,Wheat flour,23,1035,yes
+B00056,28-05-2025,North,साबुन,3,105,yes
+B00057,29-05-2025,West,Wheat flour,12,540,yes
+B00058,30-05-2025,West,साबुन,8,280,yes
+B00059,31-05-2025,West,चाय,24,9120,yes
+B00060,01-06-2025,North,Cooking oil,16,2400,yes
+B00061,03-06-2025,South,Rice,9,540,yes
+B00062,04-06-2025,North,Wheat flour,23,1035,no
+B00063,05-06-2025,North,साबुन,12,420,yes
+B00064,06-06-2025,West,Wheat flour,4,180,no
+B00065,07-06-2025,West,Wheat flour,11,495,no
+B00066,08-06-2025,East,Cooking oil,20,3000,no
+B00067,09-06-2025,East,साबुन,12,420,yes
+B00068,10-06-2025,West,चाय,23,8740,no
+B00069,11-06-2025,North,Wheat flour,14,630,yes
+B00070,12-06-2025,South,साबुन,13,455,no
+B00071,13-06-2025,West,साबुन,3,105,yes
+B00072,14-06-2025,West,Wheat flour,1,45,no
+B00073,15-06-2025,South,साबुन,5,175,yes
+B00074,16-06-2025,West,Wheat flour,18,810,yes
+B00075,17-06-2025,East,Rice,24,1440,yes
+B00076,18-06-2025,West,चाय,7,2660,yes
+B00077,19-06-2025,North,Sugar,7,294,yes
+B00078,20-06-2025,North,Cooking oil,11,1650,no
+B00079,21-06-2025,North,Wheat flour,2,90,no
+B00080,22-06-2025,South,साबुन,19,665,yes
+B00081,24-06-2025,East,Cooking oil,5,750,no
+B00082,25-06-2025,East,Wheat flour,20,900,yes
+B00083,26-06-2025,South,Wheat flour,5,225,yes
+B00084,27-06-2025,North,Cooking oil,2,300,no
+B00085,28-06-2025,East,Rice,18,1080,yes
+B00086,29-06-2025,East,Wheat flour,9,405,yes
+B00087,30-06-2025,East,Cooking oil,15,2250,yes
+B00088,01-07-2025,West,चाय,11,4180,yes
+B00089,02-07-2025,South,चाय,17,6460,yes
+B00090,03-07-2025,North,साबुन,17,595,yes
+B00091,04-07-2025,South,चाय,5,1900,yes
+B00092,05-07-2025,North,चाय,15,5700,yes
+B00093,06-07-2025,South,साबुन,8,280,yes
+B00094,07-07-2025,North,Wheat flour,22,990,yes
+B00095,08-07-2025,North,Wheat flour,23,1035,yes
+B00096,09-07-2025,South,Sugar,5,210,yes
+B00097,10-07-2025,South,साबुन,4,140,no
+B00098,11-07-2025,West,Wheat flour,22,990,yes
+B00099,12-07-2025,South,साबुन,14,490,yes
+B00100,13-07-2025,North,चाय,7,2660,yes
+B00101,15-07-2025,North,Rice,24,1440,yes
+B00102,16-07-2025,South,Sugar,18,756,no
+B00103,17-07-2025,South,साबुन,1,35,yes
+B00104,18-07-2025,North,Cooking oil,20,3000,yes
+B00105,19-07-2025,East,Rice,8,480,yes
+B00106,20-07-2025,East,Sugar,9,378,yes
+B00107,21-07-2025,West,Sugar,25,1050,no
+B00108,22-07-2025,South,साबुन,9,315,yes
+B00109,23-07-2025,South,Cooking oil,17,2550,yes
+B00110,24-07-2025,East,Rice,9,540,yes
+B00111,25-07-2025,North,चाय,3,1140,yes
+B00112,26-07-2025,North,साबुन,3,105,yes
+B00113,27-07-2025,East,Cooking oil,8,1200,yes
+B00114,28-07-2025,East,Rice,15,900,yes
+B00115,29-07-2025,North,Cooking oil,14,2100,yes
+B00116,30-07-2025,West,Rice,17,1020,yes
+B00117,31-07-2025,East,Wheat flour,9,405,yes
+B00118,01-08-2025,North,Wheat flour,10,450,yes
+B00119,02-08-2025,West,Sugar,15,630,yes
+B00120,03-08-2025,North,Sugar,1,42,yes
+B00121,05-08-2025,West,Rice,1,60,no
+B00122,06-08-2025,East,Wheat flour,15,675,no
+B00123,07-08-2025,South,साबुन,16,560,yes
+B00124,08-08-2025,West,साबुन,7,245,yes
+B00125,09-08-2025,West,Wheat flour,23,1035,no
+B00126,10-08-2025,West,Sugar,2,84,yes
+B00127,11-08-2025,North,Rice,21,1260,no
+B00128,12-08-2025,East,Wheat flour,2,90,no
+B00129,13-08-2025,North,Cooking oil,22,3300,yes
+B00130,14-08-2025,East,साबुन,10,350,no
+B00131,15-08-2025,North,Wheat flour,6,270,no
+B00132,16-08-2025,North,Rice,9,540,yes
+B00133,17-08-2025,West,Cooking oil,11,1650,yes
+B00134,18-08-2025,North,Sugar,7,294,yes
+B00135,19-08-2025,South,Rice,11,660,yes
+B00136,20-08-2025,West,चाय,9,3420,yes
+B00137,21-08-2025,East,Cooking oil,25,3750,yes
+B00138,22-08-2025,West,Sugar,3,126,no
+B00139,23-08-2025,South,Cooking oil,2,300,yes
+B00140,24-08-2025,West,Sugar,10,420,yes
+B00141,26-08-2025,West,Cooking oil,17,2550,no
+B00142,27-08-2025,South,Sugar,24,1008,yes
+B00143,28-08-2025,West,Sugar,24,1008,yes
+B00144,29-08-2025,South,साबुन,17,595,yes
+B00145,30-08-2025,East,Cooking oil,25,3750,yes
+B00146,31-08-2025,East,Rice,1,60,yes
+B00147,01-09-2025,East,साबुन,12,420,no
+B00148,02-09-2025,East,चाय,18,6840,yes
+B00149,03-09-2025,West,साबुन,18,630,no
+B00150,04-09-2025,South,Sugar,1,42,yes
+B00151,05-09-2025,East,साबुन,17,595,yes
+B00152,06-09-2025,South,साबुन,24,840,yes
+B00153,07-09-2025,West,Rice,9,540,yes
+B00154,08-09-2025,South,Wheat flour,24,1080,no
+B00155,09-09-2025,South,चाय,3,1140,yes
+B00156,10-09-2025,West,Rice,20,1200,yes
+B00157,11-09-2025,North,Cooking oil,5,750,yes
+B00158,12-09-2025,North,साबुन,24,840,yes
+B00159,13-09-2025,East,Rice,16,960,no
+B00160,14-09-2025,East,Sugar,22,924,yes
+B00161,16-09-2025,North,साबुन,16,560,yes
+B00162,17-09-2025,South,चाय,15,5700,yes
+B00163,18-09-2025,North,Cooking oil,7,1050,yes
+B00164,19-09-2025,North,चाय,1,380,no
+B00165,20-09-2025,South,Rice,17,1020,yes
+B00166,21-09-2025,West,चाय,7,2660,yes
+B00167,22-09-2025,West,Cooking oil,3,450,yes
+B00168,23-09-2025,North,Sugar,5,210,yes
+B00169,24-09-2025,West,साबुन,12,420,no
+B00170,25-09-2025,East,चाय,13,4940,yes
+B00171,26-09-2025,South,Rice,16,960,no
+B00172,27-09-2025,West,Sugar,24,1008,no
+B00173,28-09-2025,North,Sugar,13,546,yes
+B00174,29-09-2025,North,Sugar,1,42,yes
+B00175,30-09-2025,West,चाय,4,1520,yes
+B00176,01-10-2025,North,साबुन,10,350,yes
+B00177,02-10-2025,South,Rice,13,780,yes
+B00178,03-10-2025,North,Sugar,14,588,yes
+B00179,04-10-2025,East,Sugar,4,168,yes
+B00180,05-10-2025,West,साबुन,5,175,yes
+B00181,07-10-2025,North,चाय,17,6460,yes
+B00182,08-10-2025,East,Sugar,14,588,no
+B00183,09-10-2025,West,Cooking oil,18,2700,yes
+B00184,10-10-2025,South,Rice,24,1440,no
+B00185,11-10-2025,West,Cooking oil,25,3750,yes
+B00186,12-10-2025,West,चाय,2,760,yes
+B00187,13-10-2025,North,चाय,14,5320,yes
+B00188,14-10-2025,North,Sugar,9,378,no
+B00189,15-10-2025,North,साबुन,8,280,no
+B00190,16-10-2025,South,Cooking oil,22,3300,yes
+B00191,17-10-2025,West,Wheat flour,21,945,yes
+B00192,18-10-2025,South,Wheat flour,17,765,yes
+B00193,19-10-2025,South,चाय,11,4180,no
+B00194,20-10-2025,West,Wheat flour,18,810,yes
+B00195,21-10-2025,North,Rice,6,360,yes
+B00196,22-10-2025,North,Sugar,8,336,yes
+B00197,23-10-2025,East,Cooking oil,7,1050,no
+B00198,24-10-2025,West,चाय,14,5320,no
+B00199,25-10-2025,East,Sugar,11,462,no
+B00200,26-10-2025,North,Sugar,19,798,yes
+B00201,28-10-2025,West,साबुन,17,595,yes
+B00202,29-10-2025,South,Sugar,8,336,no
+B00203,30-10-2025,South,साबुन,15,525,yes
+B00204,31-10-2025,East,Rice,5,300,no
+B00205,01-11-2025,South,साबुन,25,875,no
+B00206,02-11-2025,South,Rice,3,180,no
+B00207,03-11-2025,East,चाय,8,3040,yes
+B00208,04-11-2025,East,Wheat flour,5,225,no
+B00209,05-11-2025,East,Rice,18,1080,yes
+B00210,06-11-2025,East,Wheat flour,8,360,yes
+B00211,07-11-2025,North,Wheat flour,21,945,no
+B00212,08-11-2025,East,साबुन,25,875,yes
+B00213,09-11-2025,West,Rice,10,600,no
+B00214,10-11-2025,East,Sugar,8,336,yes
+B00215,11-11-2025,South,Cooking oil,10,1500,yes
+B00216,12-11-2025,West,Sugar,21,882,no
+B00217,13-11-2025,West,Cooking oil,8,1200,yes
+B00218,14-11-2025,North,चाय,23,8740,yes
+B00219,15-11-2025,South,Rice,7,420,no
+B00220,16-11-2025,West,Rice,9,540,no
+B00221,18-11-2025,South,Sugar,8,336,yes
+B00222,19-11-2025,South,साबुन,11,385,yes
+B00223,20-11-2025,West,साबुन,13,455,yes
+B00224,21-11-2025,East,Sugar,24,1008,yes
+B00225,22-11-2025,North,चाय,7,2660,yes
+B00226,23-11-2025,West,Wheat flour,15,675,yes
+B00227,24-11-2025,South,Sugar,4,168,yes
+B00228,25-11-2025,South,Wheat flour,16,720,yes
+B00229,26-11-2025,South,Cooking oil,5,750,yes
+B00230,27-11-2025,West,Wheat flour,1,45,no
+B00231,28-11-2025,East,Rice,23,1380,yes
+B00232,29-11-2025,North,चाय,15,5700,yes
+B00233,30-11-2025,North,Rice,6,360,yes
+B00234,01-12-2025,South,Wheat flour,21,945,yes
+B00235,02-12-2025,South,Sugar,22,924,yes
+B00236,03-12-2025,West,Sugar,15,630,yes
+B00237,04-12-2025,North,Rice,3,180,yes
+B00238,05-12-2025,East,Sugar,14,588,yes
+B00239,06-12-2025,North,चाय,12,4560,no
+B00240,07-12-2025,South,Rice,2,120,yes
+B00241,09-12-2025,South,Sugar,18,756,yes
+B00242,10-12-2025,South,Sugar,12,504,yes
+B00243,11-12-2025,West,साबुन,14,490,no
+B00244,12-12-2025,East,Rice,13,780,no
+B00245,13-12-2025,North,Rice,2,120,yes
+B00246,14-12-2025,North,साबुन,3,105,yes
+B00247,15-12-2025,East,Sugar,11,462,yes
+B00248,16-12-2025,North,साबुन,23,805,yes
+B00249,17-12-2025,East,Sugar,1,42,yes
+B00250,18-12-2025,South,Wheat flour,4,180,no
+B00251,19-12-2025,South,चाय,9,3420,no
+B00252,20-12-2025,West,Wheat flour,16,720,yes
+B00253,21-12-2025,West,साबुन,10,350,yes
+B00254,22-12-2025,South,Sugar,11,462,yes
+B00255,23-12-2025,West,Cooking oil,3,450,no
+B00256,24-12-2025,South,Wheat flour,8,360,yes
+B00257,25-12-2025,South,साबुन,2,70,yes
+B00258,26-12-2025,East,Wheat flour,14,630,yes
+B00259,27-12-2025,East,Sugar,20,840,yes
+B00260,28-12-2025,South,Rice,14,840,no
+B00261,30-12-2025,West,Wheat flour,8,360,no
+B00262,31-12-2025,West,चाय,20,7600,yes
+B00263,01-01-2026,North,Sugar,10,420,yes
+B00264,02-01-2026,North,Sugar,9,378,yes
+B00265,03-01-2026,West,चाय,8,3040,yes
+B00266,04-01-2026,North,Wheat flour,5,225,yes
+B00267,05-01-2026,South,Sugar,3,126,yes
+B00268,06-01-2026,West,Wheat flour,17,765,yes
+B00269,07-01-2026,East,साबुन,15,525,yes
+B00270,08-01-2026,West,Rice,16,960,no
+B00271,09-01-2026,North,Sugar,2,84,yes
+B00272,10-01-2026,West,Rice,2,120,yes
+B00273,11-01-2026,West,Rice,12,720,no
+B00274,12-01-2026,East,Cooking oil,9,1350,yes
+B00275,13-01-2026,North,साबुन,20,700,yes
+B00276,14-01-2026,North,Rice,12,720,yes
+B00277,15-01-2026,North,Rice,7,420,yes
+B00278,16-01-2026,West,Cooking oil,24,3600,yes
+B00279,17-01-2026,North,Sugar,14,588,yes
+B00280,18-01-2026,East,Cooking oil,10,1500,yes
+B00281,20-01-2026,South,Rice,16,960,yes
+B00282,21-01-2026,South,चाय,4,1520,yes
+B00283,22-01-2026,East,साबुन,18,630,yes
+B00284,23-01-2026,North,चाय,23,8740,no
+B00285,24-01-2026,North,Sugar,22,924,no
+B00286,25-01-2026,North,Rice,10,600,no
+B00287,26-01-2026,North,चाय,1,380,yes
+B00288,27-01-2026,South,चाय,24,9120,yes
+B00289,28-01-2026,West,Rice,14,840,no
+B00290,29-01-2026,South,Rice,3,180,yes
+B00291,30-01-2026,West,चाय,25,9500,yes
+B00292,31-01-2026,West,Rice,2,120,no
+B00293,01-02-2026,North,Rice,19,1140,yes
+B00294,02-02-2026,North,Wheat flour,12,540,yes
+B00295,03-02-2026,East,Cooking oil,6,900,yes
+B00296,04-02-2026,West,चाय,16,6080,yes
+B00297,05-02-2026,South,Wheat flour,2,90,yes
+B00298,06-02-2026,South,Rice,20,1200,yes
+B00299,07-02-2026,West,साबुन,20,700,yes
+B00300,08-02-2026,West,Cooking oil,13,1950,no
+B00301,10-02-2026,West,Wheat flour,19,855,yes
+B00302,11-02-2026,West,चाय,17,6460,no
+B00303,12-02-2026,West,Sugar,4,168,yes
+B00304,13-02-2026,East,साबुन,7,245,yes
+B00305,14-02-2026,East,साबुन,11,385,no
+B00306,15-02-2026,North,Cooking oil,15,2250,no
+B00307,16-02-2026,West,Sugar,19,798,no
+B00308,17-02-2026,North,चाय,22,8360,no
+B00309,18-02-2026,West,Cooking oil,15,2250,yes
+B00310,19-02-2026,South,Rice,20,1200,no
+B00311,20-02-2026,South,Wheat flour,15,675,yes
+B00312,21-02-2026,East,चाय,13,4940,yes
+B00313,22-02-2026,South,Wheat flour,12,540,yes
+B00314,23-02-2026,East,Rice,15,900,yes
+B00315,24-02-2026,East,साबुन,5,175,yes
+B00316,25-02-2026,East,साबुन,17,595,yes
+B00317,26-02-2026,West,Cooking oil,13,1950,yes
+B00318,27-02-2026,East,Rice,20,1200,yes
+B00319,28-02-2026,North,Wheat flour,16,720,yes
+B00320,01-03-2026,West,साबुन,24,840,yes
+B00321,03-03-2026,North,Sugar,20,840,yes
+B00322,04-03-2026,North,Sugar,20,840,no
+B00323,05-03-2026,South,Wheat flour,9,405,yes
+B00324,06-03-2026,West,Cooking oil,9,1350,yes
+B00325,07-03-2026,West,Sugar,2,84,yes
+B00326,08-03-2026,North,चाय,6,2280,yes
+B00327,09-03-2026,North,चाय,6,2280,yes
+B00328,10-03-2026,North,Cooking oil,2,300,no
+B00329,11-03-2026,East,Cooking oil,17,2550,yes
+B00330,12-03-2026,South,Cooking oil,21,3150,yes
+B00331,13-03-2026,North,Sugar,13,546,yes
+B00332,14-03-2026,East,Sugar,11,462,no
+B00333,15-03-2026,East,Wheat flour,6,270,yes
+B00334,16-03-2026,North,Cooking oil,9,1350,yes
+B00335,17-03-2026,East,साबुन,1,35,yes
+B00336,18-03-2026,South,Wheat flour,10,450,no
+B00337,19-03-2026,East,Cooking oil,12,1800,yes
+B00338,20-03-2026,East,चाय,8,3040,yes
+B00339,21-03-2026,North,Rice,1,60,yes
+B00340,22-03-2026,North,Rice,17,1020,yes
+B00341,24-03-2026,North,चाय,19,7220,yes
+B00342,25-03-2026,South,Wheat flour,12,540,yes
+B00343,26-03-2026,West,Wheat flour,1,45,yes
+B00344,27-03-2026,East,चाय,4,1520,yes
+B00345,28-03-2026,South,साबुन,9,315,yes
+B00346,29-03-2026,North,Rice,2,120,no
+B00347,30-03-2026,South,Cooking oil,17,2550,yes
+B00348,31-03-2026,East,Wheat flour,1,45,yes
+B00349,01-04-2026,South,Cooking oil,1,150,yes
+B00350,02-04-2026,East,Wheat flour,6,270,yes
+B00351,03-04-2026,West,Rice,20,1200,yes
+B00352,04-04-2026,South,चाय,7,2660,yes
+B00353,05-04-2026,East,Cooking oil,10,1500,yes
+B00354,06-04-2026,South,साबुन,2,70,yes
+B00355,07-04-2026,South,चाय,14,5320,yes
+B00356,08-04-2026,South,साबुन,21,735,yes
+B00357,09-04-2026,North,Wheat flour,4,180,yes
+B00358,10-04-2026,East,साबुन,2,70,yes
+B00359,11-04-2026,North,साबुन,23,805,yes
+B00360,12-04-2026,South,Sugar,21,882,yes
+B00361,14-04-2026,West,Sugar,21,882,yes
+B00362,15-04-2026,West,Cooking oil,1,150,yes
+B00363,16-04-2026,West,Wheat flour,24,1080,yes
+B00364,17-04-2026,West,साबुन,11,385,no
+B00365,18-04-2026,West,Sugar,20,840,no
+B00366,19-04-2026,South,साबुन,23,805,no
+B00367,20-04-2026,East,Cooking oil,23,3450,yes
+B00368,21-04-2026,West,चाय,24,9120,yes
+B00369,22-04-2026,East,Wheat flour,13,585,yes
+B00370,23-04-2026,East,Wheat flour,2,90,yes
+B00371,24-04-2026,West,Rice,20,1200,yes
+B00372,25-04-2026,East,Wheat flour,23,1035,yes
+B00373,26-04-2026,East,Rice,5,300,yes
+B00374,27-04-2026,East,साबुन,2,70,yes
+B00375,28-04-2026,East,Wheat flour,18,810,no
+B00376,29-04-2026,West,Rice,8,480,yes
+B00377,30-04-2026,East,Rice,2,120,yes
+B00378,01-05-2026,North,साबुन,21,735,no
+B00379,02-05-2026,East,Rice,5,300,yes
+B00380,03-05-2026,North,Sugar,11,462,no
+B00381,05-05-2026,North,Sugar,1,42,yes
+B00382,06-05-2026,North,Sugar,2,84,yes
+B00383,07-05-2026,South,Cooking oil,17,2550,yes
+B00384,08-05-2026,East,Cooking oil,24,3600,no
+B00385,09-05-2026,East,Rice,14,840,yes
+B00386,10-05-2026,East,चाय,23,8740,yes
+B00387,11-05-2026,North,साबुन,3,105,yes
+B00388,12-05-2026,West,चाय,1,380,yes
+B00389,13-05-2026,North,Rice,1,60,no
+B00390,14-05-2026,West,Rice,16,960,no
+B00391,15-05-2026,North,Cooking oil,12,1800,yes
+B00392,16-05-2026,West,Sugar,7,294,no
+B00393,17-05-2026,East,Wheat flour,4,180,no
+B00394,18-05-2026,East,साबुन,18,630,yes
+B00395,19-05-2026,South,Sugar,4,168,no
+B00396,20-05-2026,South,साबुन,3,105,yes
+B00397,21-05-2026,North,Sugar,7,294,yes
+B00398,22-05-2026,West,चाय,18,6840,no
+B00399,23-05-2026,South,साबुन,8,280,yes
+B00400,24-05-2026,East,Cooking oil,20,3000,yes
+B00401,26-05-2026,West,Cooking oil,11,1650,no
+B00402,27-05-2026,North,साबुन,18,630,yes
+B00403,28-05-2026,North,चाय,15,5700,yes
+B00404,29-05-2026,South,Wheat flour,11,495,yes
+B00405,30-05-2026,North,Cooking oil,7,1050,yes
+B00406,31-05-2026,West,साबुन,20,700,yes
+B00407,01-06-2026,North,Wheat flour,24,1080,yes
+B00408,02-06-2026,North,Wheat flour,8,360,yes
+B00409,03-06-2026,East,Sugar,24,1008,yes
+B00410,04-06-2026,West,साबुन,4,140,no
+B00411,05-06-2026,North,Wheat flour,5,225,yes
+B00412,06-06-2026,West,चाय,9,3420,yes
+B00413,07-06-2026,North,साबुन,4,140,yes
+B00414,08-06-2026,East,चाय,15,5700,yes
+B00415,09-06-2026,West,चाय,14,5320,yes
+B00416,10-06-2026,West,चाय,1,380,yes
+B00417,11-06-2026,South,Cooking oil,24,3600,yes
+B00418,12-06-2026,South,साबुन,8,280,no
+B00419,13-06-2026,West,Wheat flour,22,990,yes
+B00420,14-06-2026,South,साबुन,4,140,no
+B00421,16-06-2026,East,Sugar,9,378,no
+B00422,17-06-2026,West,Wheat flour,13,585,yes
+B00423,18-06-2026,South,चाय,16,6080,yes
+B00424,19-06-2026,West,Cooking oil,14,2100,yes
+B00425,20-06-2026,South,Rice,13,780,yes
+B00426,21-06-2026,West,Rice,9,540,yes
+B00427,22-06-2026,North,साबुन,7,245,yes
+B00428,23-06-2026,West,Cooking oil,15,2250,no
+B00429,24-06-2026,North,Cooking oil,1,150,yes
+B00430,25-06-2026,South,चाय,24,9120,yes
+B00431,26-06-2026,South,साबुन,6,210,yes
+B00432,27-06-2026,North,साबुन,20,700,yes
+B00433,28-06-2026,South,Sugar,9,378,no
+B00434,29-06-2026,East,Rice,1,60,no
+B00435,30-06-2026,North,चाय,21,7980,yes
+B00436,01-07-2026,North,Rice,8,480,no
+B00437,02-07-2026,South,Cooking oil,8,1200,no
+B00438,03-07-2026,West,Wheat flour,6,270,yes
+B00439,04-07-2026,South,साबुन,7,245,yes
+B00440,05-07-2026,South,Wheat flour,12,540,no
+B00441,07-07-2026,West,Sugar,25,1050,no
+B00442,08-07-2026,North,Sugar,8,336,no
+B00443,09-07-2026,South,साबुन,9,315,yes
+B00444,10-07-2026,North,चाय,1,380,yes
+B00445,11-07-2026,North,Wheat flour,21,945,yes
+B00446,12-07-2026,South,चाय,16,6080,yes
+B00447,13-07-2026,West,साबुन,12,420,yes
+B00448,14-07-2026,East,चाय,2,760,yes
+B00449,15-07-2026,North,Wheat flour,17,765,yes
+B00450,16-07-2026,West,साबुन,1,35,yes
+B00451,17-07-2026,North,साबुन,10,350,yes
+B00452,18-07-2026,West,Cooking oil,5,750,yes
+B00453,19-07-2026,West,चाय,12,4560,yes
+B00454,20-07-2026,West,चाय,18,6840,yes
+B00455,21-07-2026,North,साबुन,18,630,yes
+B00456,22-07-2026,West,चाय,23,8740,yes
+B00457,23-07-2026,East,साबुन,15,525,yes
+B00458,24-07-2026,West,Sugar,14,588,yes
+B00459,25-07-2026,East,चाय,16,6080,no
+B00460,26-07-2026,South,चाय,5,1900,yes
+B00461,28-07-2026,East,चाय,6,2280,yes
+B00462,29-07-2026,South,Sugar,15,630,yes
+B00463,30-07-2026,South,चाय,12,4560,no
+B00464,31-07-2026,West,साबुन,3,105,yes
+B00465,01-08-2026,East,साबुन,21,735,yes
+B00466,02-08-2026,North,Cooking oil,2,300,yes
+B00467,03-08-2026,South,Cooking oil,16,2400,yes
+B00468,04-08-2026,South,Rice,7,420,yes
+B00469,05-08-2026,North,Sugar,4,168,yes
+B00470,06-08-2026,West,चाय,25,9500,yes
+B00471,07-08-2026,South,चाय,11,4180,yes
+B00472,08-08-2026,North,Cooking oil,2,300,yes
+B00473,09-08-2026,South,Sugar,16,672,yes
+B00474,10-08-2026,North,Cooking oil,9,1350,yes
+B00475,11-08-2026,East,साबुन,16,560,yes
+B00476,12-08-2026,North,Wheat flour,11,495,yes
+B00477,13-08-2026,East,Cooking oil,21,3150,yes
+B00478,14-08-2026,South,चाय,24,9120,yes
+B00479,15-08-2026,East,चाय,10,3800,yes
+B00480,16-08-2026,South,Rice,7,420,yes
+B00481,18-08-2026,South,Cooking oil,18,2700,yes
+B00482,19-08-2026,East,साबुन,22,770,yes
+B00483,20-08-2026,South,Rice,22,1320,yes
+B00484,21-08-2026,West,Rice,22,1320,yes
+B00485,22-08-2026,East,चाय,25,9500,yes
+B00486,23-08-2026,North,Sugar,5,210,yes
+B00487,24-08-2026,South,Sugar,6,252,yes
+B00488,25-08-2026,South,Sugar,1,42,yes
+B00489,26-08-2026,East,चाय,19,7220,yes
+B00490,27-08-2026,South,चाय,19,7220,no
+B00491,28-08-2026,South,Rice,1,60,yes
+B00492,29-08-2026,South,चाय,25,9500,yes
+B00493,30-08-2026,South,Rice,21,1260,yes
+B00494,31-08-2026,East,Wheat flour,21,945,no
+B00495,01-09-2026,East,Rice,1,60,yes
+B00496,02-09-2026,West,Wheat flour,4,180,no
+B00497,03-09-2026,West,Rice,9,540,no
+B00498,04-09-2026,West,साबुन,24,840,yes
+B00499,05-09-2026,West,Sugar,25,1050,yes
+B00500,06-09-2026,South,Sugar,21,882,no
+B00501,08-09-2026,East,साबुन,9,315,yes
+B00502,09-09-2026,East,Rice,2,120,yes
+B00503,10-09-2026,North,चाय,10,3800,yes
+B00504,11-09-2026,East,चाय,20,7600,yes
+B00505,12-09-2026,South,Sugar,19,798,no
+B00506,13-09-2026,West,साबुन,6,210,yes
+B00507,14-09-2026,West,Sugar,21,882,no
+B00508,15-09-2026,South,चाय,13,4940,yes
+B00509,16-09-2026,North,Cooking oil,11,1650,yes
+B00510,17-09-2026,North,Rice,20,1200,yes
+B00511,18-09-2026,North,Wheat flour,20,900,no
+B00512,19-09-2026,South,Wheat flour,13,585,no
+B00513,20-09-2026,West,Cooking oil,25,3750,no
+B00514,21-09-2026,East,Sugar,23,966,yes
+B00515,22-09-2026,South,Sugar,9,378,yes
+B00516,23-09-2026,East,Cooking oil,25,3750,yes
+B00517,24-09-2026,West,Wheat flour,19,855,yes
+B00518,25-09-2026,South,Cooking oil,22,3300,yes
+B00519,26-09-2026,South,Cooking oil,3,450,no
+B00520,27-09-2026,West,Wheat flour,25,1125,yes
+B00521,29-09-2026,South,Cooking oil,2,300,no
+B00522,30-09-2026,North,साबुन,7,245,yes
+B00523,01-10-2026,East,चाय,15,5700,yes
+B00524,02-10-2026,South,Rice,8,480,yes
+B00525,03-10-2026,South,Cooking oil,11,1650,yes
+B00526,04-10-2026,West,Wheat flour,7,315,yes
+B00527,05-10-2026,North,Wheat flour,23,1035,yes
+B00528,06-10-2026,North,Cooking oil,19,2850,no
+B00529,07-10-2026,West,Cooking oil,5,750,yes
+B00530,08-10-2026,East,चाय,12,4560,yes
+B00531,09-10-2026,East,साबुन,15,525,yes
+B00532,10-10-2026,East,Sugar,20,840,yes
+B00533,11-10-2026,East,Sugar,17,714,yes
+B00534,12-10-2026,South,Rice,7,420,yes
+B00535,13-10-2026,North,Sugar,25,1050,no
+B00536,14-10-2026,West,Rice,15,900,yes
+B00537,15-10-2026,West,Rice,11,660,yes
+B00538,16-10-2026,East,चाय,3,1140,yes
+B00539,17-10-2026,North,Rice,18,1080,no
+B00540,18-10-2026,South,चाय,3,1140,yes
+B00541,20-10-2026,North,साबुन,3,105,yes
+B00542,21-10-2026,East,Cooking oil,8,1200,no
+B00543,22-10-2026,West,Wheat flour,15,675,yes
+B00544,23-10-2026,West,Wheat flour,24,1080,yes
+B00545,24-10-2026,North,Rice,9,540,yes
+B00546,25-10-2026,East,Cooking oil,1,150,yes
+B00547,26-10-2026,South,Cooking oil,23,3450,yes
+B00548,27-10-2026,North,Rice,5,300,yes
+B00549,28-10-2026,North,Wheat flour,22,990,no
+B00550,29-10-2026,South,साबुन,4,140,yes
+B00551,30-10-2026,South,Sugar,9,378,yes
+B00552,31-10-2026,South,Sugar,16,672,yes
+B00553,01-11-2026,West,चाय,8,3040,yes
+B00554,02-11-2026,West,चाय,23,8740,yes
+B00555,03-11-2026,East,Wheat flour,8,360,yes
+B00556,04-11-2026,South,साबुन,5,175,yes
+B00557,05-11-2026,East,चाय,1,380,no
+B00558,06-11-2026,West,Sugar,11,462,no
+B00559,07-11-2026,North,Rice,21,1260,yes
+B00560,08-11-2026,East,Sugar,8,336,yes
+B00561,10-11-2026,West,साबुन,15,525,no
+B00562,11-11-2026,South,Wheat flour,9,405,no
+B00563,12-11-2026,East,Wheat flour,5,225,yes
+B00564,13-11-2026,North,Cooking oil,10,1500,yes
+B00565,14-11-2026,East,Sugar,16,672,yes
+B00566,15-11-2026,East,चाय,16,6080,yes
+B00567,16-11-2026,West,Cooking oil,2,300,no
+B00568,17-11-2026,North,Sugar,4,168,yes
+B00569,18-11-2026,North,Sugar,14,588,yes
+B00570,19-11-2026,South,Wheat flour,4,180,yes
+B00571,20-11-2026,East,चाय,6,2280,yes
+B00572,21-11-2026,East,Wheat flour,21,945,no
+B00573,22-11-2026,West,Cooking oil,11,1650,no
+B00574,23-11-2026,North,Rice,17,1020,yes
+B00575,24-11-2026,East,Sugar,14,588,no
+B00576,25-11-2026,West,Wheat flour,9,405,yes
+B00577,26-11-2026,West,Wheat flour,17,765,yes
+B00578,27-11-2026,East,Wheat flour,20,900,yes
+B00579,28-11-2026,South,Cooking oil,24,3600,yes
+B00580,29-11-2026,West,Wheat flour,7,315,yes
+B00581,01-12-2026,West,Cooking oil,10,1500,yes
+B00582,02-12-2026,South,Rice,23,1380,yes
+B00583,03-12-2026,North,Cooking oil,12,1800,yes
+B00584,04-12-2026,East,साबुन,16,560,yes
+B00585,05-12-2026,South,चाय,25,9500,yes
+B00586,06-12-2026,West,साबुन,9,315,yes
+B00587,07-12-2026,East,Cooking oil,12,1800,yes
+B00588,08-12-2026,East,साबुन,12,420,yes
+B00589,09-12-2026,East,Cooking oil,15,2250,yes
+B00590,10-12-2026,West,Sugar,23,966,yes
+B00591,11-12-2026,East,साबुन,13,455,yes
+B00592,12-12-2026,South,Rice,24,1440,no
+B00593,13-12-2026,West,Cooking oil,1,150,yes
+B00594,14-12-2026,West,Wheat flour,3,135,yes
+B00595,15-12-2026,North,Wheat flour,4,180,yes
+B00596,16-12-2026,East,Cooking oil,1,150,yes
+B00597,17-12-2026,West,साबुन,24,840,yes
+B00598,18-12-2026,South,Rice,20,1200,yes
+B00599,19-12-2026,East,साबुन,15,525,yes
+B00600,20-12-2026,West,Rice,23,1380,yes

@@ -1,6 +1,6 @@
 # Saarank (सारांक)
 
-*Your data's essence, offline.*
+*Your data's essence, offline.* · [हिन्दी](README.hi.md)
 
 An open-source app that turns CSV and Excel files into dashboards on your own
 device, with questions in English, Hindi and mixed Hindi-English. No server, no network.
@@ -20,14 +20,18 @@ but not yet tried on a real machine. There is no web version.
   newer file, choosing what happens where it would overwrite your edits.
 - **Dashboards:** an automatic starter dashboard, several named dashboards per
   dataset, bar, line, pie, table and number tiles, split bars and filters.
+- **Summaries:** a few sentences under each chart, in English or Hindi (chosen in
+  Settings): total, highest, lowest, first-to-last change and unusual values.
+- **Export:** a dashboard as PDF or PNG.
 - **Questions:** typed in English, Hindi or mixed Hindi-English. They are read by
   word lists, not a model, so only set kinds of question work.
 
-Not built yet: written summaries, PDF and PNG export, and sending data to another
-device. See [PLAN.md](PLAN.md) and [docs/DATAGHAR_MERGE.md](docs/DATAGHAR_MERGE.md).
+Not built yet: sending data to another device. See [PLAN.md](PLAN.md) and [docs/DATAGHAR_MERGE.md](docs/DATAGHAR_MERGE.md).
 
 **Look:** built on [`sutra_ui`](https://github.com/subhn23/sutra_ui), like
 [Kavach](https://github.com/subhn23/kavach). Fonts are IBM Plex (SIL OFL), icons Lucide (ISC).
+
+To try it, import [the sample data](samples/).
 
 ## Your data
 
@@ -35,6 +39,7 @@ Imported data is stored encrypted, with a random key that the system holds
 (Android keystore, macOS keychain, Windows credential protection, Linux keyring).
 **If that key is lost, for example by uninstalling or resetting, the data cannot
 be recovered.** That includes edits and dashboards, so keep your original files.
+Exported PDF and PNG files are not encrypted.
 
 On Linux a keyring must be unlocked, and building needs `libsecret-1-dev`. On
 macOS an unsigned or locally signed build asks for your password after each

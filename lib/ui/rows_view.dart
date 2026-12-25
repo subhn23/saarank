@@ -7,7 +7,7 @@ import 'package:sutra_ui/sutra_ui.dart';
 import '../data/query/query.dart';
 import '../data/query/search.dart';
 import '../state/rows_cubit.dart';
-import 'chart/format.dart';
+import '../core/format.dart';
 import 'edit_row_screen.dart';
 import 'labels.dart';
 import 'pick_dialogs.dart';

@@ -5,7 +5,7 @@ import 'package:sutra_ui/sutra_ui.dart';
 
 import '../../core/chart_spec.dart';
 import '../../data/query/query.dart';
-import 'format.dart';
+import '../../core/format.dart';
 
 // Categorical slots, validated for colour-blind separation on both of the
 // app's backgrounds. In light mode some have low contrast, so the pie always

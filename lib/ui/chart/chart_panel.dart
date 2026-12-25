@@ -7,6 +7,7 @@ import '../../state/chart_cubit.dart';
 import '../pick_dialogs.dart';
 import 'chart_labels.dart';
 import 'chart_view.dart';
+import 'summary_text.dart';
 
 const _kinds = {
   ChartKind.bar: 'Bar',
@@ -141,13 +142,15 @@ class ChartPanel extends StatelessWidget {
             SuNotification(status: SuStatus.warning, title: state.error!)
           else if (data == null)
             const SizedBox(height: 220, child: Center(child: SuSpinner()))
-          else
+          else ...[
             ChartView(
               key: ValueKey(spec),
               spec: spec,
               data: data,
               headers: [group?.column ?? '', heading],
             ),
+            SummaryText(spec: spec, data: data),
+          ],
           const SizedBox(height: SuSpace.s5),
           LayoutBuilder(
             builder: (context, box) {

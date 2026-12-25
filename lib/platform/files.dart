@@ -25,6 +25,23 @@ Future<({String path, String name})?> pickFile() async {
   return file == null ? null : (path: file.path, name: file.name);
 }
 
+/// Writes [bytes] where the user chooses. False if they chose nowhere.
+/// What is written is not encrypted: it is theirs to keep or send.
+Future<bool> saveFile(Uint8List bytes, String name) async {
+  if (Platform.isAndroid) {
+    final saved = await _channel.invokeMethod<bool>('save', {
+      'name': name,
+      'type': name.endsWith('.pdf') ? 'application/pdf' : 'image/png',
+      'bytes': bytes,
+    });
+    return saved ?? false;
+  }
+  final place = await getSaveLocation(suggestedName: name);
+  if (place == null) return false;
+  await File(place.path).writeAsBytes(bytes);
+  return true;
+}
+
 /// Removes the copy [pickFile] made, so that no unencrypted copy of the data
 /// is left behind. Elsewhere the path is the user's own file and is left alone.
 void discardPicked(String path) {

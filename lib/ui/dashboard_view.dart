@@ -4,17 +4,56 @@ import 'package:sutra_ui/sutra_ui.dart';
 
 import '../core/chart_spec.dart';
 import '../data/dataset_store.dart';
+import '../export/render.dart';
+import '../platform/files.dart';
 import '../state/dashboard_cubit.dart';
 import 'chart/chart_editor.dart';
 import 'chart/chart_labels.dart';
 import 'ask_panel.dart';
 import 'chart/chart_view.dart';
+import 'chart/summary_text.dart';
 import 'pick_dialogs.dart';
 
 /// Scorecards pair up; other charts take a full row on a phone and half on
 /// wider screens.
-class DashboardView extends StatelessWidget {
+class DashboardView extends StatefulWidget {
   const DashboardView({super.key});
+
+  @override
+  State<DashboardView> createState() => _DashboardViewState();
+}
+
+class _DashboardViewState extends State<DashboardView> {
+  /// What each tile draws, without its menu, for export.
+  final _pictures = <int, GlobalKey>{};
+
+  GlobalKey _picture(int index) => _pictures.putIfAbsent(index, GlobalKey.new);
+
+  Future<void> _export(BuildContext context, {required bool pdf}) async {
+    final state = context.read<DashboardCubit>().state;
+    final background = SuTheme.of(context).background;
+    final keys = [for (var i = 0; i < state.tiles!.length; i++) _picture(i)];
+    // Characters no file system accepts.
+    final name = state.names[state.current].replaceAll(
+      RegExp(r'[\\/:*?"<>|]'),
+      '-',
+    );
+    try {
+      // Let the menu close before the tiles are copied.
+      await WidgetsBinding.instance.endOfFrame;
+      final bytes = pdf
+          ? await exportPdf(keys)
+          : await exportPng(keys, background);
+      final saved = await saveFile(bytes, '$name.${pdf ? 'pdf' : 'png'}');
+      if (saved && context.mounted) {
+        showSuToast(context, 'Saved', status: SuStatus.success);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        showSuToast(context, 'Could not export', status: SuStatus.error);
+      }
+    }
+  }
 
   Future<void> _edit(BuildContext context, [int? index]) async {
     final cubit = context.read<DashboardCubit>();
@@ -111,6 +150,11 @@ class DashboardView extends StatelessWidget {
 
   Widget _chooser(BuildContext context, DashboardState state) {
     final cubit = context.read<DashboardCubit>();
+    final tiles = state.tiles ?? const <Tile>[];
+    // Nothing still being calculated may go into a file.
+    final ready =
+        tiles.isNotEmpty &&
+        tiles.every((t) => t.data != null || t.error != null);
     return Row(
       children: [
         Expanded(
@@ -133,6 +177,14 @@ class DashboardView extends StatelessWidget {
             SuMenuItem(
               label: 'Copy from another',
               onPressed: () => _copy(context),
+            ),
+            SuMenuItem(
+              label: 'Export as PDF',
+              onPressed: ready ? () => _export(context, pdf: true) : null,
+            ),
+            SuMenuItem(
+              label: 'Export as PNG',
+              onPressed: ready ? () => _export(context, pdf: false) : null,
             ),
             SuMenuItem(
               label: 'Delete dashboard',
@@ -240,37 +292,50 @@ class DashboardView extends StatelessWidget {
         color: c.layer,
         border: Border.all(color: c.border),
       ),
-      padding: const EdgeInsets.all(SuSpace.s3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: SuType.subtle(c).copyWith(color: c.text)),
-          const SizedBox(height: SuSpace.s2),
-          if (tile.error != null)
-            SuNotification(status: SuStatus.warning, title: tile.error!)
-          else if (data == null)
-            SizedBox(
-              height: spec.kind == ChartKind.scorecard ? 50 : 180,
-              child: const Center(child: SuSpinner()),
-            )
-          else if (spec.kind == ChartKind.scorecard)
-            // The tile's title already names the number.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(scorecardText(data), style: SuType.title(c)),
-            )
-          else
-            ChartView(
-              key: ValueKey(spec),
-              maxBars: 8,
-              spec: spec,
-              data: data,
-              headers: [
-                spec.dimension?.column ?? '',
-                measureLabel(spec.measures.first),
-              ],
+          RepaintBoundary(
+            key: _picture(index),
+            child: Container(
+              color: c.layer,
+              padding: const EdgeInsets.all(SuSpace.s3),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(title, style: SuType.subtle(c).copyWith(color: c.text)),
+                  const SizedBox(height: SuSpace.s2),
+                  if (tile.error != null)
+                    SuNotification(status: SuStatus.warning, title: tile.error!)
+                  else if (data == null)
+                    SizedBox(
+                      height: spec.kind == ChartKind.scorecard ? 50 : 180,
+                      child: const Center(child: SuSpinner()),
+                    )
+                  else if (spec.kind == ChartKind.scorecard)
+                    // The tile's title already names the number.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(scorecardText(data), style: SuType.title(c)),
+                    )
+                  else
+                    ChartView(
+                      key: ValueKey(spec),
+                      maxBars: 8,
+                      spec: spec,
+                      data: data,
+                      headers: [
+                        spec.dimension?.column ?? '',
+                        measureLabel(spec.measures.first),
+                      ],
+                    ),
+                  if (data != null && tile.error == null)
+                    SummaryText(spec: spec, data: data),
+                ],
+              ),
             ),
+          ),
           Align(
             alignment: Alignment.centerRight,
             child: SuMenu(

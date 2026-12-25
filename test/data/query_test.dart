@@ -7,7 +7,7 @@ import 'package:saarank/data/dataset_store.dart';
 import 'package:saarank/data/import/importer.dart';
 import 'package:saarank/data/query/query.dart';
 import 'package:saarank/state/chart_cubit.dart';
-import 'package:saarank/ui/chart/format.dart';
+import 'package:saarank/core/format.dart';
 
 // Totals by hand: East 100 + 300 = 400, West 200, North 50, blank region 10.
 const csv = '''

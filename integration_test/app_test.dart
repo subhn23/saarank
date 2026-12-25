@@ -10,9 +10,11 @@ import 'package:integration_test/integration_test.dart';
 import 'package:saarank/data/import/importer.dart';
 import 'package:saarank/data/dataset_store.dart';
 import 'package:saarank/data/db.dart';
+import 'package:saarank/export/render.dart';
 import 'package:saarank/platform/key_store.dart';
 import 'package:saarank/main.dart';
 import 'package:saarank/platform/files.dart';
+import 'package:saarank/ui/dashboard_view.dart';
 
 // The system's key store asks for a password when a rebuilt app reads it, so
 // only CI, where nobody has to answer, uses the real one.
@@ -80,6 +82,22 @@ void main() {
     await settle();
     expect(find.text('Total of sales'), findsWidgets);
     await shoot('dashboard');
+
+    // Export with the real renderer; only the save dialog is left out.
+    final tiles = [
+      for (final w in t.widgetList(
+        find.descendant(
+          of: find.byType(DashboardView),
+          matching: find.byType(RepaintBoundary),
+        ),
+      ))
+        if (w.key case final GlobalKey key) key,
+    ];
+    expect(tiles, isNotEmpty);
+    final exported = File('${Directory.systemTemp.path}/export.png')
+      ..writeAsBytesSync(await exportPng(tiles, const Color(0xFFFFFFFF)));
+    debugPrint('SHOT ${exported.path}');
+    expect((await exportPdf(tiles)).length, greaterThan(1000));
 
     await t.enterText(find.byType(EditableText).last, 'East ki bikri');
     await t.testTextInput.receiveAction(TextInputAction.search);

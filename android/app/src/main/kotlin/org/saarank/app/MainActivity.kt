@@ -9,9 +9,10 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import kotlin.concurrent.thread
 
-/** File picking through Android's document picker, which needs no permission. */
+/** Opening and saving through Android's document picker, which needs no permission. */
 class MainActivity : FlutterActivity() {
     private var pending: MethodChannel.Result? = null
+    private var saving: ByteArray? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -22,6 +23,12 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "filesDir" -> result.success(filesDir.absolutePath)
                     "pick" -> pick(result)
+                    "save" -> save(
+                        call.argument("name")!!,
+                        call.argument("type")!!,
+                        call.argument("bytes")!!,
+                        result,
+                    )
                     else -> result.notImplemented()
                 }
             }
@@ -39,12 +46,47 @@ class MainActivity : FlutterActivity() {
         startActivityForResult(intent, PICK)
     }
 
+    private fun save(name: String, type: String, bytes: ByteArray, result: MethodChannel.Result) {
+        if (pending != null) {
+            result.error("busy", "A file is already being chosen.", null)
+            return
+        }
+        pending = result
+        saving = bytes
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(type)
+            .putExtra(Intent.EXTRA_TITLE, name)
+        startActivityForResult(intent, SAVE)
+    }
+
+    private fun write(uri: Uri, bytes: ByteArray, result: MethodChannel.Result) {
+        thread {
+            try {
+                contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+                runOnUiThread { result.success(true) }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("write", "Could not save the file.", null) }
+            }
+        }
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != PICK) return
+        if (requestCode != PICK && requestCode != SAVE) return
         val result = pending ?: return
         pending = null
+        val bytes = saving
+        saving = null
         val uri = data?.data
+        if (requestCode == SAVE) {
+            if (resultCode != RESULT_OK || uri == null || bytes == null) {
+                result.success(false)
+            } else {
+                write(uri, bytes, result)
+            }
+            return
+        }
         if (resultCode != RESULT_OK || uri == null) {
             result.success(null)
             return
@@ -71,5 +113,6 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val PICK = 1
+        const val SAVE = 2
     }
 }
