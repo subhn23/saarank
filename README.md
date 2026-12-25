@@ -2,16 +2,29 @@
 
 *Your data's essence, offline.*
 
-An open-source Android app that will turn CSV and Excel files into dashboards on the
-phone, with questions in English, Hindi and mixed Hindi-English. No server, no network.
+An open-source app that turns CSV and Excel files into dashboards on your own
+device, with questions in English, Hindi and mixed Hindi-English. No server, no network.
 
 **Platforms:** Android and macOS are tried out; Linux and Windows are built by CI
 but not yet tried on a real machine. There is no web version.
 
-**Status:** early development. CSV and Excel (.xlsx) import, an automatic starter
-dashboard you can edit, five chart types with filters, and typed questions in English,
-Hindi and mixed Hindi-English. Questions are read by word lists, not a model, so only
-set kinds of question work. See [PLAN.md](PLAN.md).
+**Status:** early development. There is no release yet.
+
+## What works
+
+- **Import:** CSV, TSV and Excel (`.xlsx`, `.xlsm`, `.xls`), every sheet of a
+  workbook. Column types can be corrected before importing, and a key column chosen.
+- **Search:** all columns or chosen ones, filters on several columns, saved views,
+  and another sheet's columns matched on the key.
+- **Edit and update:** edit rows, see the history of changes, and update from a
+  newer file, choosing what happens where it would overwrite your edits.
+- **Dashboards:** an automatic starter dashboard, several named dashboards per
+  dataset, bar, line, pie, table and number tiles, split bars and filters.
+- **Questions:** typed in English, Hindi or mixed Hindi-English. They are read by
+  word lists, not a model, so only set kinds of question work.
+
+Not built yet: written summaries, PDF and PNG export, and sending data to another
+device. See [PLAN.md](PLAN.md) and [docs/DATAGHAR_MERGE.md](docs/DATAGHAR_MERGE.md).
 
 **Look:** built on [`sutra_ui`](https://github.com/subhn23/sutra_ui), like
 [Kavach](https://github.com/subhn23/kavach). Fonts are IBM Plex (SIL OFL), icons Lucide (ISC).
@@ -29,7 +42,8 @@ rebuild before it can read the key.
 
 ## Build
 
-Needs Flutter (stable) and the Android SDK. Android 10 or later.
+Needs Flutter (stable). For Android, also the Android SDK; the app runs on Android 10
+or later. For desktop, use `flutter build macos`, `linux` or `windows`.
 
 ```sh
 flutter pub get
