@@ -8,6 +8,24 @@
 
 **स्थिति:** विकास अभी शुरुआती है। कोई रिलीज़ उपलब्ध नहीं है।
 
+## स्क्रीनशॉट
+
+[`samples/`](samples/) की काल्पनिक बिक्री फ़ाइल के साथ।
+
+**Dashboard**
+
+<img src="docs/screenshots/desktop-dashboard.png" width="800" alt="Dashboard">
+
+**Rows**
+
+<img src="docs/screenshots/desktop-rows.png" width="800" alt="Rows">
+
+<p>
+  <img src="docs/screenshots/phone-dashboard.png" width="260" alt="Dashboard on a phone">
+</p>
+
+<sub>Dashboard on a phone</sub>
+
 ## क्या-क्या होता है
 
 - CSV, TSV और Excel फ़ाइलें आयात करना

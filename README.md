@@ -10,6 +10,24 @@ but not yet tried on a real machine. There is no web version.
 
 **Status:** early development. There is no release yet.
 
+## Screenshots
+
+Using the made-up sales file in [`samples/`](samples/).
+
+**Dashboard**
+
+<img src="docs/screenshots/desktop-dashboard.png" width="800" alt="Dashboard">
+
+**Rows**
+
+<img src="docs/screenshots/desktop-rows.png" width="800" alt="Rows">
+
+<p>
+  <img src="docs/screenshots/phone-dashboard.png" width="260" alt="Dashboard on a phone">
+</p>
+
+<sub>Dashboard on a phone</sub>
+
 ## What works
 
 - **Import:** CSV, TSV and Excel (`.xlsx`, `.xlsm`, `.xls`), every sheet of a
